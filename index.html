@@ -19,7 +19,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 92px; }
+    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 96px; }
 
     .header {
       background: linear-gradient(135deg, #1e3a8a, #0f172a);
@@ -31,12 +31,18 @@
     .header h1 { font-size: 16px; font-weight: 700; color: #fff; }
     .header p { font-size: 11px; color: #93c5fd; margin-top: 2px; }
 
-    .marquee-bar {
-      background: #172554; color: #fde047; font-size: 11px; padding: 5px 0;
-      overflow: hidden; white-space: nowrap; border-bottom: 1px solid var(--border);
+    .edit-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.18);
+      border-bottom: 1px solid var(--warning);
+      color: #fde68a;
+      padding: 8px 14px;
+      font-size: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
-    .marquee-bar span { display: inline-block; padding-left: 100%; animation: marquee 18s linear infinite; }
-    @keyframes marquee { 0% { transform: translate(0, 0); } 100% { transform: translate(-100%, 0); } }
+    .edit-banner.active { display: flex; }
 
     .container { padding: 12px; max-width: 720px; margin: 0 auto; }
 
@@ -60,6 +66,15 @@
       color: var(--text-main); font-size: 13px; outline: none;
     }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .history-item {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .history-meta { font-size: 12px; font-weight: 700; color: #f8fafc; }
+    .history-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
     .chips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
     .chip-item {
@@ -86,6 +101,7 @@
     }
     .btn-sm { padding: 6px 10px; font-size: 11px; }
     .btn-primary { background: var(--primary); color: #fff; }
+    .btn-warning { background: var(--warning); color: #0f172a; }
     .btn-outline { background: transparent; border: 1px solid var(--primary); color: #60a5fa; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
 
@@ -104,6 +120,7 @@
       background: linear-gradient(135deg, #10b981, #059669); color: #fff;
       border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
     }
+    .btn-submit.editing { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
     .watermark { text-align: center; font-size: 10px; color: rgba(148, 163, 184, 0.4); margin-top: 16px; letter-spacing: 1px; }
   </style>
@@ -115,8 +132,9 @@
     <p>PT. YUPI INDO JELLY GUM (GUNUNG PUTRI) • TEKNIK DEPARTEMENT</p>
   </div>
 
-  <div class="marquee-bar">
-    <span>⚠️ PASTIKAN DATA COUNTER TRAY, TIME DEPOSIT, DAN LOG DOWNTIME SUDAH TERISI AKURAT SEBELUM SIMPAN LAPORAN SHIFT.</span>
+  <div class="edit-banner" id="editBanner">
+    <span id="editBannerText">Mode Edit aktif</span>
+    <button type="button" class="btn btn-sm btn-danger" onclick="cancelEdit()">Batal Edit</button>
   </div>
 
   <div class="container">
@@ -126,11 +144,13 @@
         <label>Web App URL (/exec)</label>
         <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
       </div>
-      <div style="display:flex; gap:8px;">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button type="button" class="btn btn-outline btn-sm" onclick="saveScriptUrl()">Simpan URL</button>
         <button type="button" class="btn btn-primary btn-sm" onclick="testConnection()">Tes Koneksi</button>
+        <button type="button" class="btn btn-warning btn-sm" onclick="loadHistory()">Muat Riwayat Edit</button>
       </div>
       <div id="connStatus" class="status-box"></div>
+      <div class="history-list" id="historyList"></div>
     </div>
 
     <div class="card">
@@ -197,7 +217,6 @@
   </div>
 
   <script>
-    // Isi URL Web App Apps Script di sini untuk deploy permanen di GitHub Pages
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHkWrCZjfASB_UOzArWjrJV1aaYDmGu3TTf6tXCLpteOC8oBWtEiS47JJcKsHk9Xz6/exec";
     const STORAGE_KEY = "yupi_laporan_script_url";
 
@@ -211,6 +230,8 @@
       "Mogul 1", "Mogul 2", "Mogul 3", "Mogul 4", "Mogul 5",
       "Extruder", "Starchless", "Granule", "Sauce", "Lolipop"
     ];
+
+    let editTarget = null; // { startRow, rowCount }
 
     window.onload = () => {
       const savedUrl = localStorage.getItem(STORAGE_KEY) || DEFAULT_SCRIPT_URL;
@@ -249,6 +270,160 @@
       } catch (err) {
         showConnStatus("Gagal terhubung: pastikan deployment berakhiran /exec dan akses diset ke Anyone.", false);
       }
+    }
+
+    async function loadHistory() {
+      const url = getScriptUrl();
+      if (!url) return showConnStatus("Masukkan URL Web App terlebih dahulu.", false);
+
+      const listEl = document.getElementById("historyList");
+      listEl.innerHTML = `<div class="history-sub">Memuat daftar laporan...</div>`;
+
+      try {
+        const res = await fetch(`${url}?mode=list`, { cache: "no-store" });
+        const data = await res.json();
+        const items = data.items || [];
+
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="history-sub">Belum ada blok laporan tersimpan.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = items.map(item => `
+          <div class="history-item">
+            <div>
+              <div class="history-meta">${item.tanggal} • ${item.shift}</div>
+              <div class="history-sub">SPV: ${item.supervisor || "-"} • Line aktif: ${item.activeLines} • Baris ${item.startRow}</div>
+            </div>
+            <button type="button" class="btn btn-warning btn-sm" onclick="startEditBlock(${item.startRow}, ${item.rowCount})">Edit</button>
+          </div>
+        `).join("");
+      } catch (err) {
+        listEl.innerHTML = `<div class="history-sub" style="color:#fca5a5;">Gagal memuat riwayat.</div>`;
+      }
+    }
+
+    async function startEditBlock(startRow, rowCount) {
+      const url = getScriptUrl();
+      if (!url) return;
+
+      try {
+        const res = await fetch(`${url}?mode=get&row=${startRow}&rows=${rowCount}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data.status !== "ok" || !data.report) {
+          return alert("❌ Gagal memuat data blok untuk diedit.");
+        }
+
+        const rep = data.report;
+        editTarget = { startRow: rep.startRow, rowCount: rep.rowCount };
+
+        const iso = parseDisplayDateToIso(rep.tanggal);
+        if (iso) document.getElementById("tanggal").value = iso;
+        if (rep.shift) document.getElementById("shift").value = rep.shift;
+
+        const spvSelect = document.getElementById("supervisor");
+        if (rep.supervisor && ![...spvSelect.options].some(o => o.value === rep.supervisor)) {
+          const opt = document.createElement("option");
+          opt.value = rep.supervisor;
+          opt.textContent = rep.supervisor;
+          spvSelect.appendChild(opt);
+        }
+        spvSelect.value = rep.supervisor || "";
+
+        renderTeknisi();
+        (rep.teknisi || []).forEach(name => {
+          let cb = [...document.querySelectorAll('input[name="teknisi"]')].find(el => el.value === name);
+          if (!cb) {
+            const container = document.getElementById("teknisiList");
+            const label = document.createElement("label");
+            label.className = "chip-item";
+            label.innerHTML = `<input type="checkbox" name="teknisi" value="${name}" onchange="updateTechCount()"><span>${name}</span>`;
+            container.appendChild(label);
+            cb = label.querySelector("input");
+          }
+          cb.checked = true;
+        });
+        updateTechCount();
+
+        renderLines();
+        (rep.lines || []).forEach(lineObj => {
+          const idx = PRODUCTION_LINES.indexOf(lineObj.line);
+          if (idx === -1) return;
+          document.getElementById(`dep_${idx}`).value = lineObj.deposit || "OFF";
+          document.getElementById(`coat_${idx}`).value = lineObj.coating || "OFF";
+          document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
+          document.getElementById(`tot_${idx}`).value = lineObj.total || "";
+          document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "";
+          updateBadge(idx);
+          if ((lineObj.deposit || "OFF").toUpperCase() !== "OFF") {
+            document.getElementById(`lineBox_${idx}`).classList.add("open");
+          }
+        });
+
+        document.getElementById("remarksContainer").innerHTML = "";
+        groupCounter = 0;
+        if (rep.remarks && rep.remarks.length > 0) {
+          rep.remarks.forEach(grp => {
+            const gId = addRemarkGroup(grp.line || "Mogul 1", false);
+            const jobsList = document.getElementById(`jobs_${gId}`);
+            jobsList.innerHTML = "";
+            (grp.jobs || []).forEach(job => {
+              const row = addJobRow(`jobs_${gId}`);
+              row.querySelector(".job-desc").value = job.desc || "";
+              row.querySelector(".job-start").value = job.mulai || "";
+              row.querySelector(".job-end").value = job.selesai || "";
+              row.querySelector(".job-dt").value = job.downtime || "";
+              const picSel = row.querySelector(".job-pic");
+              if (job.pic && ![...picSel.options].some(o => o.value === job.pic)) {
+                const opt = document.createElement("option");
+                opt.value = job.pic;
+                opt.textContent = job.pic;
+                picSel.appendChild(opt);
+              }
+              picSel.value = job.pic || "";
+            });
+          });
+        } else {
+          addRemarkGroup("Mogul 1");
+        }
+
+        updateEditUI();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        alert("❌ Terjadi kesalahan saat mengambil data laporan.");
+      }
+    }
+
+    function cancelEdit() {
+      editTarget = null;
+      updateEditUI();
+    }
+
+    function updateEditUI() {
+      const banner = document.getElementById("editBanner");
+      const btn = document.getElementById("btnSave");
+      if (editTarget) {
+        document.getElementById("editBannerText").innerText = `✏️ Mode Edit: Baris ${editTarget.startRow} (${editTarget.rowCount} baris)`;
+        banner.classList.add("active");
+        btn.classList.add("editing");
+        btn.innerText = `🔄 UPDATE LAPORAN (BARIS ${editTarget.startRow})`;
+      } else {
+        banner.classList.remove("active");
+        btn.classList.remove("editing");
+        btn.innerText = "💾 SIMPAN KE GOOGLE SPREADSHEET";
+      }
+    }
+
+    function parseDisplayDateToIso(str) {
+      const months = {
+        Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06",
+        Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12"
+      };
+      const m = String(str || "").match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
+      if (!m) return "";
+      const mon = months[m[2]];
+      if (!mon) return "";
+      return `${m[3]}-${mon}-${String(m[1]).padStart(2, "0")}`;
     }
 
     function renderTeknisi() {
@@ -334,7 +509,7 @@
     }
 
     let groupCounter = 0;
-    function addRemarkGroup(defaultLine = "Mogul 1") {
+    function addRemarkGroup(defaultLine = "Mogul 1", withInitialJob = true) {
       groupCounter++;
       const gId = `grp_${groupCounter}`;
       const container = document.getElementById("remarksContainer");
@@ -353,7 +528,8 @@
         <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px; width:100%;" onclick="addJobRow('jobs_${gId}')">+ Tambah Aktivitas / Problem</button>
       `;
       container.appendChild(div);
-      addJobRow(`jobs_${gId}`);
+      if (withInitialJob) addJobRow(`jobs_${gId}`);
+      return gId;
     }
 
     function addJobRow(listId) {
@@ -390,6 +566,7 @@
         </div>
       `;
       list.appendChild(row);
+      return row;
     }
 
     function calcDowntime(el) {
@@ -457,7 +634,11 @@
         if (jobs.length > 0) remarksData.push({ line: lineName, jobs });
       });
 
+      const isUpdate = Boolean(editTarget);
       const payload = {
+        action: isUpdate ? "update" : "create",
+        startRow: isUpdate ? editTarget.startRow : undefined,
+        oldRowCount: isUpdate ? editTarget.rowCount : undefined,
         tanggal: formatTanggalIndo(rawDate),
         shift: document.getElementById("shift").value,
         supervisor,
@@ -468,7 +649,7 @@
 
       const btn = document.getElementById("btnSave");
       btn.disabled = true;
-      btn.innerText = "⏳ MENYIMPAN KE SPREADSHEET...";
+      btn.innerText = isUpdate ? "⏳ MEMPERBARUI SPREADSHEET..." : "⏳ MENYIMPAN KE SPREADSHEET...";
 
       try {
         localStorage.setItem(STORAGE_KEY, scriptUrl);
@@ -480,14 +661,16 @@
         const result = await res.json();
         if (result.status === "success") {
           alert("✅ " + result.message);
+          cancelEdit();
+          loadHistory();
         } else {
           alert("❌ Gagal: " + (result.message || "Respon tidak valid"));
         }
       } catch (err) {
-        alert("❌ Gagal mengirim data ke Apps Script. Pastikan URL berakhiran /exec dan akses diset ke Anyone.");
+        alert("❌ Gagal mengirim data ke Apps Script. Pastikan deployment baru sudah di-publish.");
       } finally {
         btn.disabled = false;
-        btn.innerText = "💾 SIMPAN KE GOOGLE SPREADSHEET";
+        updateEditUI();
       }
     }
   </script>
