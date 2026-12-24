@@ -1,41 +1,84 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Laporan Harian Supervisor - PT. Yupi Indo Jelly Gum</title>
   <style>
     :root {
-      --bg-dark: #0f172a;
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --bg-subtle: #e2e8f0;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-soft: rgba(29, 78, 216, 0.1);
+      --accent: #059669;
+      --accent-soft: rgba(5, 150, 105, 0.14);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --warning: #d97706;
+      --warning-soft: rgba(217, 119, 6, 0.16);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --header-grad: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      --footer-bg: rgba(255, 255, 255, 0.94);
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    html[data-theme="dark"] {
+      --bg-page: #0f172a;
       --bg-card: #1e293b;
       --bg-input: #0f172a;
+      --bg-subtle: #334155;
       --border: #334155;
       --primary: #3b82f6;
+      --primary-soft: rgba(59, 130, 246, 0.16);
       --accent: #10b981;
-      --danger: #ef4444;
+      --accent-soft: rgba(16, 185, 129, 0.2);
+      --danger: #f87171;
+      --danger-soft: rgba(239, 68, 68, 0.16);
       --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.2);
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
+      --header-grad: linear-gradient(135deg, #1e3a8a, #0f172a);
+      --footer-bg: rgba(15, 23, 42, 0.95);
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg-dark); color: var(--text-main); padding-bottom: 96px; }
+    body { background-color: var(--bg-page); color: var(--text-main); padding-bottom: 96px; transition: background-color 0.2s, color 0.2s; }
 
     .header {
-      background: linear-gradient(135deg, #1e3a8a, #0f172a);
-      padding: 14px 16px;
+      background: var(--header-grad);
+      padding: 12px 14px;
       border-bottom: 2px solid var(--primary);
       position: sticky; top: 0; z-index: 100;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .header h1 { font-size: 16px; font-weight: 700; color: #fff; }
-    .header p { font-size: 11px; color: #93c5fd; margin-top: 2px; }
+    .header h1 { font-size: 15px; font-weight: 700; color: #fff; }
+    .header p { font-size: 11px; color: #dbeafe; margin-top: 2px; }
+
+    .theme-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
     .edit-banner {
       display: none;
-      background: rgba(245, 158, 11, 0.18);
+      background: var(--warning-soft);
       border-bottom: 1px solid var(--warning);
-      color: #fde68a;
+      color: var(--text-main);
       padding: 8px 14px;
       font-size: 12px;
       justify-content: space-between;
@@ -48,17 +91,15 @@
 
     .card {
       background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 14px;
+      border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
     .card-title {
-      font-size: 13px; font-weight: 700; text-transform: uppercase;
-      color: #60a5fa; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      color: var(--primary); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
       border-bottom: 1px solid var(--border); padding-bottom: 6px; gap: 8px;
     }
 
-    .conn-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
+    .conn-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .conn-badge {
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 12px; font-weight: 600; padding: 6px 12px;
@@ -85,43 +126,80 @@
       border-radius: 8px; padding: 10px 12px;
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
     }
-    .history-meta { font-size: 12px; font-weight: 700; color: #f8fafc; }
+    .history-meta { font-size: 12px; font-weight: 700; }
     .history-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    /* Teknisi Rapi: Tambah & Hapus */
-    .tech-toolbar { display: flex; gap: 6px; margin-bottom: 10px; }
-    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
-    @media (max-width: 480px) { .tech-grid { grid-template-columns: 1fr; } }
-
-    .tech-card {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    /* Teknisi Terpilih (Ringkas di Halaman Utama) */
+    .selected-tech-box {
+      display: flex; flex-wrap: wrap; gap: 6px;
       background: var(--bg-input); border: 1px solid var(--border);
-      padding: 8px 10px; border-radius: 8px; transition: border-color 0.15s, background 0.15s;
+      border-radius: 10px; padding: 10px; min-height: 44px; align-items: center;
     }
-    .tech-card.checked { border-color: var(--primary); background: rgba(59, 130, 246, 0.12); }
-    .tech-label {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; min-width: 0;
+    .selected-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--primary-soft); color: var(--primary);
+      border: 1px solid var(--primary); border-radius: 999px;
+      padding: 4px 10px; font-size: 12px; font-weight: 600;
     }
-    .tech-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tech-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
+    .selected-chip button {
+      background: none; border: none; color: inherit; font-weight: 700; cursor: pointer; font-size: 13px; line-height: 1;
+    }
+
+    /* Pop-Up Modal Grid Teknisi */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(3px);
+      padding: 14px; align-items: center; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 640px; max-height: 86vh;
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    .modal-head {
+      padding: 12px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .modal-head h3 { font-size: 14px; font-weight: 700; }
+    .modal-body { padding: 12px 14px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 10px 14px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .tech-toolbar { display: flex; gap: 6px; margin-bottom: 8px; }
+    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (min-width: 600px) { .tech-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .tech-tile {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 8px; padding: 8px; transition: border-color 0.15s, background 0.15s;
+    }
+    .tech-tile.checked { border-color: var(--primary); background: var(--primary-soft); }
+    .tech-tile label {
+      display: flex; align-items: center; gap: 7px; margin: 0;
+      color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; min-width: 0;
+    }
+    .tech-tile label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tech-tile input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
     .tech-del {
-      background: transparent; border: 1px solid rgba(239, 68, 68, 0.35);
-      color: #f87171; border-radius: 6px; width: 24px; height: 24px;
+      background: var(--danger-soft); border: 1px solid transparent;
+      color: var(--danger); border-radius: 6px; width: 22px; height: 22px;
       font-size: 13px; line-height: 1; cursor: pointer; flex-shrink: 0;
     }
-    .tech-del:hover { background: rgba(239, 68, 68, 0.2); }
 
     .line-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
     .line-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .line-name { font-weight: 700; font-size: 13px; color: #e2e8f0; }
-    .status-badge { font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 700; background: #334155; color: #cbd5e1; }
-    .status-badge.active { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #059669; }
+    .line-name { font-weight: 700; font-size: 13px; }
+    .status-badge { font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 700; background: var(--bg-subtle); color: var(--text-muted); }
+    .status-badge.active { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
     .line-body { padding: 10px 12px; border-top: 1px solid var(--border); display: none; }
     .line-box.open .line-body { display: block; }
 
     .remark-group { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    .job-row { background: #162032; border-left: 3px solid var(--warning); padding: 10px; border-radius: 6px; margin-top: 8px; }
+    .job-row { background: var(--bg-card); border-left: 3px solid var(--warning); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px; border-radius: 6px; margin-top: 8px; }
 
     .btn {
       border: none; border-radius: 8px; padding: 9px 14px; font-size: 12px;
@@ -129,31 +207,34 @@
     }
     .btn-sm { padding: 6px 10px; font-size: 11px; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-warning { background: var(--warning); color: #0f172a; }
-    .btn-outline { background: transparent; border: 1px solid var(--primary); color: #60a5fa; }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
 
     .footer-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(15, 23, 42, 0.95); backdrop-filter: blur(8px);
+      background: var(--footer-bg); backdrop-filter: blur(8px);
       border-top: 1px solid var(--border); padding: 12px 16px;
       display: flex; justify-content: center; z-index: 100;
     }
     .btn-submit {
       width: 100%; max-width: 720px; padding: 13px; font-size: 14px;
-      background: linear-gradient(135deg, #10b981, #059669); color: #fff;
+      background: linear-gradient(135deg, #059669, #10b981); color: #fff;
       border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
     }
-    .btn-submit.editing { background: linear-gradient(135deg, #f59e0b, #d97706); color: #0f172a; }
+    .btn-submit.editing { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .watermark { text-align: center; font-size: 10px; color: rgba(148, 163, 184, 0.4); margin-top: 16px; letter-spacing: 1px; }
+    .watermark { text-align: center; font-size: 10px; color: var(--text-muted); opacity: 0.65; margin-top: 16px; letter-spacing: 1px; }
   </style>
 </head>
 <body>
 
   <div class="header">
-    <h1>LAPORAN HARIAN SUPERVISOR</h1>
-    <p>PT. YUPI INDO JELLY GUM (GUNUNG PUTRI) • TEKNIK DEPARTEMENT</p>
+    <div>
+      <h1>LAPORAN HARIAN SUPERVISOR</h1>
+      <p>PT. YUPI INDO JELLY GUM (GUNUNG PUTRI) • TEKNIK DEPARTEMENT</p>
+    </div>
+    <button type="button" class="theme-btn" id="themeBtn" onclick="toggleTheme()">🌙 Mode Gelap</button>
   </div>
 
   <div class="edit-banner" id="editBanner">
@@ -206,20 +287,13 @@
       </div>
     </div>
 
-    <!-- 2. TEKNISI BERTUGAS -->
+    <!-- 2. TEKNISI BERTUGAS (HANYA TAMPILKAN YANG DIPILIH) -->
     <div class="card">
       <div class="card-title">
-        <span>2. Teknisi Bertugas</span>
-        <div style="display:flex; align-items:center; gap:8px;">
-          <span id="techCount" style="font-size:11px; color:#34d399;">0 Dipilih</span>
-          <button type="button" class="btn btn-outline btn-sm" onclick="resetTechList()">Reset</button>
-        </div>
+        <span>2. Teknisi Bertugas (<span id="techCount">0</span>)</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="openTechModal()">👥 Pilih / Kelola</button>
       </div>
-      <div class="tech-toolbar">
-        <input type="text" id="extraTech" placeholder="Nama teknisi baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTech();}">
-        <button type="button" class="btn btn-primary btn-sm" onclick="addCustomTech()">+ Tambah</button>
-      </div>
-      <div class="tech-grid" id="teknisiList"></div>
+      <div class="selected-tech-box" id="selectedTechBox"></div>
     </div>
 
     <!-- 3. STATUS DEPOSIT & COUNTER -->
@@ -243,14 +317,38 @@
     <div class="watermark">Teknik Proses PT. Yupi Indo Jelly Gum Tbk.</div>
   </div>
 
+  <!-- POP-UP MODAL TEKNISI -->
+  <div class="modal-backdrop" id="techModal" onclick="if(event.target===this)closeTechModal()">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Pilih & Kelola Teknisi</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="resetTechList()">Reset Default</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <input type="text" id="searchTech" placeholder="Cari nama teknisi..." oninput="renderTechModalGrid()">
+        </div>
+        <div class="tech-toolbar">
+          <input type="text" id="extraTech" placeholder="Tambah teknisi baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTech();}">
+          <button type="button" class="btn btn-primary btn-sm" onclick="addCustomTech()">+ Tambah</button>
+        </div>
+        <div class="tech-grid" id="techModalGrid"></div>
+      </div>
+      <div class="modal-foot">
+        <span class="history-sub" id="modalTechInfo">0 dipilih</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="closeTechModal()">Selesai</button>
+      </div>
+    </div>
+  </div>
+
   <div class="footer-bar">
     <button type="button" class="btn-submit" id="btnSave" onclick="submitReport()">💾 SIMPAN KE GOOGLE SPREADSHEET</button>
   </div>
 
   <script>
-    // Isi URL Web App /exec di sini (tidak ditampilkan di tampilan pengguna)
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHkWrCZjfASB_UOzArWjrJV1aaYDmGu3TTf6tXCLpteOC8oBWtEiS47JJcKsHk9Xz6/exec";
     const TECH_STORAGE_KEY = "yupi_teknisi_list_v2";
+    const THEME_STORAGE_KEY = "yupi_theme_mode_v1";
 
     const INITIAL_TEKNISI = [
       "Anen Satya", "Mahrod", "Tri Cahyono", "Dwi Slamet", "Salim Sanusi",
@@ -266,7 +364,6 @@
       "Extruder", "Starchless", "Granule", "Sauce", "Lolipop"
     ];
 
-    // Line yang hanya mencatat Deposit (tanpa Coating, Counter Tray, Counter Total, Time Deposit)
     const DEPOSIT_ONLY_LINES = new Set([
       "Extruder", "Starchless", "Granule", "Sauce", "Lolipop"
     ]);
@@ -281,14 +378,33 @@
     let groupCounter = 0;
 
     window.onload = () => {
+      initTheme();
       const today = new Date();
       document.getElementById("tanggal").value = today.toISOString().split("T")[0];
       loadTechList();
-      renderTeknisi();
+      renderSelectedTechChips();
       renderLines();
       addRemarkGroup("Mogul 1");
       checkConnection();
     };
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+      applyTheme(saved);
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      const next = current === "light" ? "dark" : "light";
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+      applyTheme(next);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeBtn");
+      btn.innerText = theme === "light" ? "🌙 Mode Gelap" : "☀️ Mode Terang";
+    }
 
     function isUrlConfigured() {
       return DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.startsWith("https://script.google.com/");
@@ -301,19 +417,13 @@
     }
 
     async function checkConnection() {
-      if (!isUrlConfigured()) {
-        return setConnUI("err", "URL belum diisi di kode");
-      }
+      if (!isUrlConfigured()) return setConnUI("err", "URL belum diisi di kode");
       setConnUI("", "Mengecek koneksi...");
       try {
         const res = await fetch(`${DEFAULT_SCRIPT_URL}?mode=status`, { cache: "no-store" });
         const data = await res.json();
-        if (data.status === "ok") {
-          setConnUI("ok", `Sheet: ${data.sheet} • Terhubung`);
-        } else {
-          setConnUI("err", "Respon Sheet tidak valid");
-        }
-      } catch (err) {
+        setConnUI(data.status === "ok" ? "ok" : "err", data.status === "ok" ? `Sheet: ${data.sheet} • Terhubung` : "Respon Sheet tidak valid");
+      } catch {
         setConnUI("err", "Gagal terhubung ke Sheet");
       }
     }
@@ -331,35 +441,74 @@
       localStorage.setItem(TECH_STORAGE_KEY, JSON.stringify(techList));
     }
 
-    function renderTeknisi() {
-      const container = document.getElementById("teknisiList");
-      if (!techList.length) {
-        container.innerHTML = `<div class="history-sub">Belum ada teknisi. Tambahkan di atas.</div>`;
-        updateTechCount();
+    function openTechModal() {
+      document.getElementById("searchTech").value = "";
+      renderTechModalGrid();
+      document.getElementById("techModal").classList.add("open");
+    }
+
+    function closeTechModal() {
+      document.getElementById("techModal").classList.remove("open");
+      renderSelectedTechChips();
+    }
+
+    function renderSelectedTechChips() {
+      const box = document.getElementById("selectedTechBox");
+      const list = [...selectedTech];
+      document.getElementById("techCount").innerText = list.length;
+
+      if (!list.length) {
+        box.innerHTML = `<span class="history-sub">Belum ada teknisi dipilih. Tap "Pilih / Kelola".</span>`;
         return;
       }
 
-      container.innerHTML = techList.map((nama, idx) => {
+      box.innerHTML = list.map(name => `
+        <span class="selected-chip">
+          ${escapeHtml(name)}
+          <button type="button" title="Keluarkan" onclick="removeSelectedTech('${escapeAttr(name)}')">×</button>
+        </span>
+      `).join("");
+    }
+
+    function removeSelectedTech(name) {
+      selectedTech.delete(name);
+      renderSelectedTechChips();
+    }
+
+    function renderTechModalGrid() {
+      const q = (document.getElementById("searchTech").value || "").trim().toLowerCase();
+      const grid = document.getElementById("techModalGrid");
+      const filtered = techList
+        .map((nama, idx) => ({ nama, idx }))
+        .filter(item => !q || item.nama.toLowerCase().includes(q));
+
+      document.getElementById("modalTechInfo").innerText = `${selectedTech.size} dipilih`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="history-sub">Nama tidak ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(({ nama, idx }) => {
         const checked = selectedTech.has(nama);
         return `
-          <div class="tech-card ${checked ? "checked" : ""}" id="techCard_${idx}">
-            <label class="tech-label">
+          <div class="tech-tile ${checked ? "checked" : ""}" id="techTile_${idx}">
+            <label>
               <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTech('${escapeAttr(nama)}', ${idx}, this.checked)">
               <span title="${escapeAttr(nama)}">${escapeHtml(nama)}</span>
             </label>
-            <button type="button" class="tech-del" title="Hapus teknisi" onclick="deleteTech(${idx})">×</button>
+            <button type="button" class="tech-del" title="Hapus dari daftar" onclick="deleteTech(${idx})">×</button>
           </div>
         `;
       }).join("");
-      updateTechCount();
     }
 
     function toggleTech(nama, idx, isChecked) {
       if (isChecked) selectedTech.add(nama);
       else selectedTech.delete(nama);
-      const card = document.getElementById(`techCard_${idx}`);
-      if (card) card.classList.toggle("checked", isChecked);
-      updateTechCount();
+      const tile = document.getElementById(`techTile_${idx}`);
+      if (tile) tile.classList.toggle("checked", isChecked);
+      document.getElementById("modalTechInfo").innerText = `${selectedTech.size} dipilih`;
     }
 
     function addCustomTech() {
@@ -372,28 +521,23 @@
       }
       selectedTech.add(val);
       input.value = "";
-      renderTeknisi();
+      renderTechModalGrid();
     }
 
     function deleteTech(idx) {
       const nama = techList[idx];
-      if (!nama) return;
-      if (!confirm(`Hapus "${nama}" dari daftar teknisi?`)) return;
+      if (!nama || !confirm(`Hapus "${nama}" dari daftar teknisi?`)) return;
       techList.splice(idx, 1);
       selectedTech.delete(nama);
       saveTechList();
-      renderTeknisi();
+      renderTechModalGrid();
     }
 
     function resetTechList() {
       if (!confirm("Kembalikan daftar teknisi ke bawaan awal?")) return;
       techList = [...INITIAL_TEKNISI];
       saveTechList();
-      renderTeknisi();
-    }
-
-    function updateTechCount() {
-      document.getElementById("techCount").innerText = `${selectedTech.size} Dipilih`;
+      renderTechModalGrid();
     }
 
     function escapeHtml(s) {
@@ -425,7 +569,7 @@
           </div>
         `).join("");
       } catch {
-        listEl.innerHTML = `<div class="history-sub" style="color:#fca5a5;">Gagal memuat riwayat.</div>`;
+        listEl.innerHTML = `<div class="history-sub" style="color:var(--danger);">Gagal memuat riwayat.</div>`;
       }
     }
 
@@ -457,7 +601,7 @@
           if (!techList.includes(nama)) techList.push(nama);
         });
         saveTechList();
-        renderTeknisi();
+        renderSelectedTechChips();
 
         renderLines();
         (rep.lines || []).forEach(lineObj => {
@@ -561,18 +705,9 @@
               </div>
             </div>
             <div class="grid-3">
-              <div class="form-group" style="margin-bottom:0;">
-                <label>Counter Tray</label>
-                <input type="text" id="tray_${idx}" placeholder="0">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label>Counter Total</label>
-                <input type="number" id="tot_${idx}" placeholder="0">
-              </div>
-              <div class="form-group" style="margin-bottom:0;">
-                <label>Time Deposit</label>
-                <input type="text" id="tdep_${idx}" placeholder="185+75">
-              </div>
+              <div class="form-group" style="margin-bottom:0;"><label>Counter Tray</label><input type="text" id="tray_${idx}" placeholder="0"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Counter Total</label><input type="number" id="tot_${idx}" placeholder="0"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Time Deposit</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
             </div>
           `;
 
@@ -582,9 +717,7 @@
               <span class="line-name">${line}</span>
               <span class="status-badge" id="badge_${idx}">OFF</span>
             </div>
-            <div class="line-body">
-              ${bodyFields}
-            </div>
+            <div class="line-body">${bodyFields}</div>
           </div>
         `;
       }).join("");
@@ -616,7 +749,7 @@
       const options = PRODUCTION_LINES.map(l => `<option value="${l}" ${l === defaultLine ? "selected" : ""}>${l}</option>`).join("");
       div.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <select class="rem-line" style="font-weight:700; color:#60a5fa;">${options}</select>
+          <select class="rem-line" style="font-weight:700; color:var(--primary);">${options}</select>
           <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('${gId}').remove()">Hapus</button>
         </div>
         <div class="jobs-list" id="jobs_${gId}"></div>
@@ -683,14 +816,7 @@
       const linesData = PRODUCTION_LINES.map((lineName, idx) => {
         const dep = document.getElementById(`dep_${idx}`).value.trim() || "OFF";
         if (isDepositOnlyLine(lineName)) {
-          return {
-            line: lineName,
-            deposit: dep,
-            coating: "",
-            tray: "",
-            total: "",
-            timeDeposit: ""
-          };
+          return { line: lineName, deposit: dep, coating: "", tray: "", total: "", timeDeposit: "" };
         }
         const isOff = dep.toUpperCase() === "OFF";
         return {
