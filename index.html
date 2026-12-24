@@ -53,8 +53,20 @@
     .card-title {
       font-size: 13px; font-weight: 700; text-transform: uppercase;
       color: #60a5fa; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 6px;
+      border-bottom: 1px solid var(--border); padding-bottom: 6px; gap: 8px;
     }
+
+    .conn-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .conn-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; padding: 6px 12px;
+      border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .conn-badge.ok .dot { background: var(--accent); }
+    .conn-badge.err .dot { background: var(--danger); }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
@@ -76,13 +88,29 @@
     .history-meta { font-size: 12px; font-weight: 700; color: #f8fafc; }
     .history-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
 
-    .chips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-    .chip-item {
-      display: flex; align-items: center; gap: 8px;
+    /* Teknisi Rapi: Tambah & Hapus */
+    .tech-toolbar { display: flex; gap: 6px; margin-bottom: 10px; }
+    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    @media (max-width: 480px) { .tech-grid { grid-template-columns: 1fr; } }
+
+    .tech-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--bg-input); border: 1px solid var(--border);
-      padding: 7px 10px; border-radius: 8px; font-size: 12px; cursor: pointer;
+      padding: 8px 10px; border-radius: 8px; transition: border-color 0.15s, background 0.15s;
     }
-    .chip-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); }
+    .tech-card.checked { border-color: var(--primary); background: rgba(59, 130, 246, 0.12); }
+    .tech-label {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; min-width: 0;
+    }
+    .tech-label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tech-label input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
+    .tech-del {
+      background: transparent; border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171; border-radius: 6px; width: 24px; height: 24px;
+      font-size: 13px; line-height: 1; cursor: pointer; flex-shrink: 0;
+    }
+    .tech-del:hover { background: rgba(239, 68, 68, 0.2); }
 
     .line-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
     .line-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
@@ -104,10 +132,6 @@
     .btn-warning { background: var(--warning); color: #0f172a; }
     .btn-outline { background: transparent; border: 1px solid var(--primary); color: #60a5fa; }
     .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-
-    .status-box { font-size: 12px; padding: 8px 10px; border-radius: 8px; margin-top: 8px; display: none; }
-    .status-ok { display: block; background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid #059669; }
-    .status-err { display: block; background: rgba(239,68,68,0.15); color: #fca5a5; border: 1px solid #dc2626; }
 
     .footer-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
@@ -138,21 +162,22 @@
   </div>
 
   <div class="container">
+    <!-- KONEKSI SIMPEL (URL TERKUNCI DI KODE) -->
     <div class="card">
-      <div class="card-title">0. Koneksi Google Apps Script</div>
-      <div class="form-group" style="margin-bottom:6px;">
-        <label>Web App URL (/exec)</label>
-        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <div class="conn-bar">
+        <div class="conn-badge" id="connBadge">
+          <span class="dot"></span>
+          <span id="connText">Menghubungkan ke Sheet...</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="checkConnection()">Cek</button>
+          <button type="button" class="btn btn-warning btn-sm" onclick="loadHistory()">Muat Riwayat Edit</button>
+        </div>
       </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="saveScriptUrl()">Simpan URL</button>
-        <button type="button" class="btn btn-primary btn-sm" onclick="testConnection()">Tes Koneksi</button>
-        <button type="button" class="btn btn-warning btn-sm" onclick="loadHistory()">Muat Riwayat Edit</button>
-      </div>
-      <div id="connStatus" class="status-box"></div>
       <div class="history-list" id="historyList"></div>
     </div>
 
+    <!-- 1. INFORMASI SHIFT -->
     <div class="card">
       <div class="card-title">1. Informasi Shift & Supervisor</div>
       <div class="grid-2">
@@ -181,18 +206,23 @@
       </div>
     </div>
 
+    <!-- 2. TEKNISI BERTUGAS -->
     <div class="card">
       <div class="card-title">
         <span>2. Teknisi Bertugas</span>
-        <span id="techCount" style="font-size:11px; color:#34d399;">0 Dipilih</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="techCount" style="font-size:11px; color:#34d399;">0 Dipilih</span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetTechList()">Reset</button>
+        </div>
       </div>
-      <div class="chips-grid" id="teknisiList"></div>
-      <div style="margin-top:8px; display:flex; gap:6px;">
-        <input type="text" id="extraTech" placeholder="Tambah nama teknisi lain..." style="font-size:12px; padding:6px 10px;">
-        <button type="button" class="btn btn-outline btn-sm" onclick="addCustomTech()">+ Tambah</button>
+      <div class="tech-toolbar">
+        <input type="text" id="extraTech" placeholder="Nama teknisi baru..." onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomTech();}">
+        <button type="button" class="btn btn-primary btn-sm" onclick="addCustomTech()">+ Tambah</button>
       </div>
+      <div class="tech-grid" id="teknisiList"></div>
     </div>
 
+    <!-- 3. STATUS DEPOSIT & COUNTER -->
     <div class="card">
       <div class="card-title">
         <span>3. Status Deposit & Counter Line</span>
@@ -201,6 +231,7 @@
       <div id="linesContainer"></div>
     </div>
 
+    <!-- 4. REMARK & DOWNTIME -->
     <div class="card">
       <div class="card-title">
         <span>4. Remark Pekerjaan & Downtime</span>
@@ -217,10 +248,11 @@
   </div>
 
   <script>
+    // Isi URL Web App /exec di sini (tidak ditampilkan di tampilan pengguna)
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHkWrCZjfASB_UOzArWjrJV1aaYDmGu3TTf6tXCLpteOC8oBWtEiS47JJcKsHk9Xz6/exec";
-    const STORAGE_KEY = "yupi_laporan_script_url";
+    const TECH_STORAGE_KEY = "yupi_teknisi_list_v1";
 
-    const DEFAULT_TEKNISI = [
+    const INITIAL_TEKNISI = [
       "Fajar Muslim", "Tri Supriyono", "Anen Satya", "Yunus Rivai",
       "Mahrod", "Tri Cahyono", "Dwi Slamet R", "Salim Sanusi",
       "Riyawan", "Adi Suhendar", "Aris Sukmawan", "Santo"
@@ -231,88 +263,166 @@
       "Extruder", "Starchless", "Granule", "Sauce", "Lolipop"
     ];
 
-    let editTarget = null; // { startRow, rowCount }
+    let techList = [];
+    let selectedTech = new Set();
+    let editTarget = null;
+    let groupCounter = 0;
 
     window.onload = () => {
-      const savedUrl = localStorage.getItem(STORAGE_KEY) || DEFAULT_SCRIPT_URL;
-      document.getElementById("scriptUrlInput").value = savedUrl;
-
       const today = new Date();
       document.getElementById("tanggal").value = today.toISOString().split("T")[0];
+      loadTechList();
       renderTeknisi();
       renderLines();
       addRemarkGroup("Mogul 1");
+      checkConnection();
     };
 
-    function getScriptUrl() {
-      return document.getElementById("scriptUrlInput").value.trim();
+    function isUrlConfigured() {
+      return DEFAULT_SCRIPT_URL && DEFAULT_SCRIPT_URL.startsWith("https://script.google.com/");
     }
 
-    function saveScriptUrl() {
-      const url = getScriptUrl();
-      localStorage.setItem(STORAGE_KEY, url);
-      showConnStatus("URL tersimpan di browser.", true);
+    function setConnUI(state, text) {
+      const badge = document.getElementById("connBadge");
+      badge.className = "conn-badge " + state;
+      document.getElementById("connText").innerText = text;
     }
 
-    function showConnStatus(msg, ok) {
-      const el = document.getElementById("connStatus");
-      el.className = "status-box " + (ok ? "status-ok" : "status-err");
-      el.innerText = msg;
-    }
-
-    async function testConnection() {
-      const url = getScriptUrl();
-      if (!url) return showConnStatus("Masukkan URL Web App terlebih dahulu.", false);
+    async function checkConnection() {
+      if (!isUrlConfigured()) {
+        return setConnUI("err", "URL belum diisi di kode");
+      }
+      setConnUI("", "Mengecek koneksi...");
       try {
-        const res = await fetch(`${url}?mode=status`, { cache: "no-store" });
+        const res = await fetch(`${DEFAULT_SCRIPT_URL}?mode=status`, { cache: "no-store" });
         const data = await res.json();
-        showConnStatus(`Terhubung ke sheet "${data.sheet}" (${data.status}).`, true);
+        if (data.status === "ok") {
+          setConnUI("ok", `Sheet: ${data.sheet} • Terhubung`);
+        } else {
+          setConnUI("err", "Respon Sheet tidak valid");
+        }
       } catch (err) {
-        showConnStatus("Gagal terhubung: pastikan deployment berakhiran /exec dan akses diset ke Anyone.", false);
+        setConnUI("err", "Gagal terhubung ke Sheet");
       }
     }
 
-    async function loadHistory() {
-      const url = getScriptUrl();
-      if (!url) return showConnStatus("Masukkan URL Web App terlebih dahulu.", false);
+    function loadTechList() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(TECH_STORAGE_KEY));
+        techList = Array.isArray(saved) && saved.length ? saved : [...INITIAL_TEKNISI];
+      } catch {
+        techList = [...INITIAL_TEKNISI];
+      }
+    }
 
+    function saveTechList() {
+      localStorage.setItem(TECH_STORAGE_KEY, JSON.stringify(techList));
+    }
+
+    function renderTeknisi() {
+      const container = document.getElementById("teknisiList");
+      if (!techList.length) {
+        container.innerHTML = `<div class="history-sub">Belum ada teknisi. Tambahkan di atas.</div>`;
+        updateTechCount();
+        return;
+      }
+
+      container.innerHTML = techList.map((nama, idx) => {
+        const checked = selectedTech.has(nama);
+        return `
+          <div class="tech-card ${checked ? "checked" : ""}" id="techCard_${idx}">
+            <label class="tech-label">
+              <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTech('${escapeAttr(nama)}', ${idx}, this.checked)">
+              <span title="${escapeAttr(nama)}">${escapeHtml(nama)}</span>
+            </label>
+            <button type="button" class="tech-del" title="Hapus teknisi" onclick="deleteTech(${idx})">×</button>
+          </div>
+        `;
+      }).join("");
+      updateTechCount();
+    }
+
+    function toggleTech(nama, idx, isChecked) {
+      if (isChecked) selectedTech.add(nama);
+      else selectedTech.delete(nama);
+      const card = document.getElementById(`techCard_${idx}`);
+      if (card) card.classList.toggle("checked", isChecked);
+      updateTechCount();
+    }
+
+    function addCustomTech() {
+      const input = document.getElementById("extraTech");
+      const val = input.value.trim();
+      if (!val) return;
+      if (!techList.some(t => t.toLowerCase() === val.toLowerCase())) {
+        techList.push(val);
+        saveTechList();
+      }
+      selectedTech.add(val);
+      input.value = "";
+      renderTeknisi();
+    }
+
+    function deleteTech(idx) {
+      const nama = techList[idx];
+      if (!nama) return;
+      if (!confirm(`Hapus "${nama}" dari daftar teknisi?`)) return;
+      techList.splice(idx, 1);
+      selectedTech.delete(nama);
+      saveTechList();
+      renderTeknisi();
+    }
+
+    function resetTechList() {
+      if (!confirm("Kembalikan daftar teknisi ke bawaan awal?")) return;
+      techList = [...INITIAL_TEKNISI];
+      saveTechList();
+      renderTeknisi();
+    }
+
+    function updateTechCount() {
+      document.getElementById("techCount").innerText = `${selectedTech.size} Dipilih`;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function escapeAttr(s) {
+      return String(s).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    async function loadHistory() {
+      if (!isUrlConfigured()) return alert("⚠️ URL Web App belum diisi di kode.");
       const listEl = document.getElementById("historyList");
       listEl.innerHTML = `<div class="history-sub">Memuat daftar laporan...</div>`;
-
       try {
-        const res = await fetch(`${url}?mode=list`, { cache: "no-store" });
+        const res = await fetch(`${DEFAULT_SCRIPT_URL}?mode=list`, { cache: "no-store" });
         const data = await res.json();
         const items = data.items || [];
-
-        if (items.length === 0) {
+        if (!items.length) {
           listEl.innerHTML = `<div class="history-sub">Belum ada blok laporan tersimpan.</div>`;
           return;
         }
-
         listEl.innerHTML = items.map(item => `
           <div class="history-item">
             <div>
-              <div class="history-meta">${item.tanggal} • ${item.shift}</div>
-              <div class="history-sub">SPV: ${item.supervisor || "-"} • Line aktif: ${item.activeLines} • Baris ${item.startRow}</div>
+              <div class="history-meta">${escapeHtml(item.tanggal)} • ${escapeHtml(item.shift)}</div>
+              <div class="history-sub">SPV: ${escapeHtml(item.supervisor || "-")} • Line aktif: ${item.activeLines} • Baris ${item.startRow}</div>
             </div>
             <button type="button" class="btn btn-warning btn-sm" onclick="startEditBlock(${item.startRow}, ${item.rowCount})">Edit</button>
           </div>
         `).join("");
-      } catch (err) {
+      } catch {
         listEl.innerHTML = `<div class="history-sub" style="color:#fca5a5;">Gagal memuat riwayat.</div>`;
       }
     }
 
     async function startEditBlock(startRow, rowCount) {
-      const url = getScriptUrl();
-      if (!url) return;
-
+      if (!isUrlConfigured()) return;
       try {
-        const res = await fetch(`${url}?mode=get&row=${startRow}&rows=${rowCount}`, { cache: "no-store" });
+        const res = await fetch(`${DEFAULT_SCRIPT_URL}?mode=get&row=${startRow}&rows=${rowCount}`, { cache: "no-store" });
         const data = await res.json();
-        if (data.status !== "ok" || !data.report) {
-          return alert("❌ Gagal memuat data blok untuk diedit.");
-        }
+        if (data.status !== "ok" || !data.report) return alert("❌ Gagal memuat data blok.");
 
         const rep = data.report;
         editTarget = { startRow: rep.startRow, rowCount: rep.rowCount };
@@ -330,20 +440,12 @@
         }
         spvSelect.value = rep.supervisor || "";
 
-        renderTeknisi();
-        (rep.teknisi || []).forEach(name => {
-          let cb = [...document.querySelectorAll('input[name="teknisi"]')].find(el => el.value === name);
-          if (!cb) {
-            const container = document.getElementById("teknisiList");
-            const label = document.createElement("label");
-            label.className = "chip-item";
-            label.innerHTML = `<input type="checkbox" name="teknisi" value="${name}" onchange="updateTechCount()"><span>${name}</span>`;
-            container.appendChild(label);
-            cb = label.querySelector("input");
-          }
-          cb.checked = true;
+        selectedTech = new Set(rep.teknisi || []);
+        (rep.teknisi || []).forEach(nama => {
+          if (!techList.includes(nama)) techList.push(nama);
         });
-        updateTechCount();
+        saveTechList();
+        renderTeknisi();
 
         renderLines();
         (rep.lines || []).forEach(lineObj => {
@@ -362,7 +464,7 @@
 
         document.getElementById("remarksContainer").innerHTML = "";
         groupCounter = 0;
-        if (rep.remarks && rep.remarks.length > 0) {
+        if (rep.remarks && rep.remarks.length) {
           rep.remarks.forEach(grp => {
             const gId = addRemarkGroup(grp.line || "Mogul 1", false);
             const jobsList = document.getElementById(`jobs_${gId}`);
@@ -389,8 +491,8 @@
 
         updateEditUI();
         window.scrollTo({ top: 0, behavior: "smooth" });
-      } catch (err) {
-        alert("❌ Terjadi kesalahan saat mengambil data laporan.");
+      } catch {
+        alert("❌ Terjadi kesalahan saat mengambil data.");
       }
     }
 
@@ -415,43 +517,10 @@
     }
 
     function parseDisplayDateToIso(str) {
-      const months = {
-        Jan: "01", Feb: "02", Mar: "03", Apr: "04", May: "05", Jun: "06",
-        Jul: "07", Aug: "08", Sep: "09", Oct: "10", Nov: "11", Dec: "12"
-      };
+      const months = { Jan:"01",Feb:"02",Mar:"03",Apr:"04",May:"05",Jun:"06",Jul:"07",Aug:"08",Sep:"09",Oct:"10",Nov:"11",Dec:"12" };
       const m = String(str || "").match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
-      if (!m) return "";
-      const mon = months[m[2]];
-      if (!mon) return "";
-      return `${m[3]}-${mon}-${String(m[1]).padStart(2, "0")}`;
-    }
-
-    function renderTeknisi() {
-      const container = document.getElementById("teknisiList");
-      container.innerHTML = DEFAULT_TEKNISI.map(nama => `
-        <label class="chip-item">
-          <input type="checkbox" name="teknisi" value="${nama}" onchange="updateTechCount()">
-          <span>${nama}</span>
-        </label>
-      `).join("");
-    }
-
-    function addCustomTech() {
-      const input = document.getElementById("extraTech");
-      const val = input.value.trim();
-      if (!val) return;
-      const container = document.getElementById("teknisiList");
-      const label = document.createElement("label");
-      label.className = "chip-item";
-      label.innerHTML = `<input type="checkbox" name="teknisi" value="${val}" checked onchange="updateTechCount()"><span>${val}</span>`;
-      container.appendChild(label);
-      input.value = "";
-      updateTechCount();
-    }
-
-    function updateTechCount() {
-      const count = document.querySelectorAll('input[name="teknisi"]:checked').length;
-      document.getElementById("techCount").innerText = `${count} Dipilih`;
+      if (!m || !months[m[2]]) return "";
+      return `${m[3]}-${months[m[2]]}-${String(m[1]).padStart(2, "0")}`;
     }
 
     function renderLines() {
@@ -508,7 +577,6 @@
       }
     }
 
-    let groupCounter = 0;
     function addRemarkGroup(defaultLine = "Mogul 1", withInitialJob = true) {
       groupCounter++;
       const gId = `grp_${groupCounter}`;
@@ -516,9 +584,7 @@
       const div = document.createElement("div");
       div.className = "remark-group";
       div.id = gId;
-
       const options = PRODUCTION_LINES.map(l => `<option value="${l}" ${l === defaultLine ? "selected" : ""}>${l}</option>`).join("");
-
       div.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
           <select class="rem-line" style="font-weight:700; color:#60a5fa;">${options}</select>
@@ -536,32 +602,19 @@
       const list = document.getElementById(listId);
       const row = document.createElement("div");
       row.className = "job-row";
-      const picOptions = `<option value="">-- Pilih PIC --</option>` + DEFAULT_TEKNISI.map(t => `<option value="${t}">${t}</option>`).join("");
-
+      const picOptions = `<option value="">-- Pilih PIC --</option>` + techList.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
       row.innerHTML = `
         <div class="form-group">
           <label>Uraian Pekerjaan / Problem *</label>
           <textarea class="job-desc" rows="2" placeholder="Contoh: Check clamp feeder dan pelumasan rantai..."></textarea>
         </div>
         <div class="grid-3" style="margin-bottom:8px;">
-          <div>
-            <label>Mulai</label>
-            <input type="time" class="job-start" onchange="calcDowntime(this)">
-          </div>
-          <div>
-            <label>Selesai</label>
-            <input type="time" class="job-end" onchange="calcDowntime(this)">
-          </div>
-          <div>
-            <label>Downtime (Mnt)</label>
-            <input type="number" class="job-dt" placeholder="0">
-          </div>
+          <div><label>Mulai</label><input type="time" class="job-start" onchange="calcDowntime(this)"></div>
+          <div><label>Selesai</label><input type="time" class="job-end" onchange="calcDowntime(this)"></div>
+          <div><label>Downtime (Mnt)</label><input type="number" class="job-dt" placeholder="0"></div>
         </div>
         <div style="display:flex; gap:8px; align-items:flex-end;">
-          <div style="flex:1;">
-            <label>PIC Teknisi</label>
-            <select class="job-pic">${picOptions}</select>
-          </div>
+          <div style="flex:1;"><label>PIC Teknisi</label><select class="job-pic">${picOptions}</select></div>
           <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.job-row').remove()">X</button>
         </div>
       `;
@@ -584,23 +637,19 @@
     }
 
     function formatTanggalIndo(isoDate) {
-      const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
       const [y, m, d] = isoDate.split("-");
       return `${d}-${months[parseInt(m, 10) - 1]}-${y}`;
     }
 
     async function submitReport() {
-      const scriptUrl = getScriptUrl();
-      if (!scriptUrl) return alert("⚠️ Web App URL belum diisi!");
-
+      if (!isUrlConfigured()) return alert("⚠️ Isi DEFAULT_SCRIPT_URL di dalam kode terlebih dahulu.");
       const rawDate = document.getElementById("tanggal").value;
       if (!rawDate) return alert("⚠️ Tanggal laporan wajib diisi!");
-
       const supervisor = document.getElementById("supervisor").value;
       if (!supervisor) return alert("⚠️ Pilih supervisor terlebih dahulu!");
-
-      const teknisi = Array.from(document.querySelectorAll('input[name="teknisi"]:checked')).map(cb => cb.value);
-      if (teknisi.length === 0) return alert("⚠️ Pilih minimal 1 teknisi yang bertugas!");
+      const teknisi = [...selectedTech];
+      if (!teknisi.length) return alert("⚠️ Pilih minimal 1 teknisi yang bertugas!");
 
       const linesData = PRODUCTION_LINES.map((lineName, idx) => {
         const dep = document.getElementById(`dep_${idx}`).value.trim() || "OFF";
@@ -631,7 +680,7 @@
             });
           }
         });
-        if (jobs.length > 0) remarksData.push({ line: lineName, jobs });
+        if (jobs.length) remarksData.push({ line: lineName, jobs });
       });
 
       const isUpdate = Boolean(editTarget);
@@ -652,8 +701,7 @@
       btn.innerText = isUpdate ? "⏳ MEMPERBARUI SPREADSHEET..." : "⏳ MENYIMPAN KE SPREADSHEET...";
 
       try {
-        localStorage.setItem(STORAGE_KEY, scriptUrl);
-        const res = await fetch(scriptUrl, {
+        const res = await fetch(DEFAULT_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
@@ -666,8 +714,8 @@
         } else {
           alert("❌ Gagal: " + (result.message || "Respon tidak valid"));
         }
-      } catch (err) {
-        alert("❌ Gagal mengirim data ke Apps Script. Pastikan deployment baru sudah di-publish.");
+      } catch {
+        alert("❌ Gagal mengirim data ke Apps Script.");
       } finally {
         btn.disabled = false;
         updateEditUI();
