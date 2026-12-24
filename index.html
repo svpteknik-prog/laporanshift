@@ -266,6 +266,15 @@
       "Extruder", "Starchless", "Granule", "Sauce", "Lolipop"
     ];
 
+    // Line yang hanya mencatat Deposit (tanpa Coating, Counter Tray, Counter Total, Time Deposit)
+    const DEPOSIT_ONLY_LINES = new Set([
+      "Extruder", "Starchless", "Granule", "Sauce", "Lolipop"
+    ]);
+
+    function isDepositOnlyLine(lineName) {
+      return DEPOSIT_ONLY_LINES.has(lineName);
+    }
+
     let techList = [];
     let selectedTech = new Set();
     let editTarget = null;
@@ -454,11 +463,14 @@
         (rep.lines || []).forEach(lineObj => {
           const idx = PRODUCTION_LINES.indexOf(lineObj.line);
           if (idx === -1) return;
+          const depositOnly = isDepositOnlyLine(lineObj.line);
           document.getElementById(`dep_${idx}`).value = lineObj.deposit || "OFF";
-          document.getElementById(`coat_${idx}`).value = lineObj.coating || "OFF";
-          document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
-          document.getElementById(`tot_${idx}`).value = lineObj.total || "";
-          document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "";
+          if (!depositOnly) {
+            document.getElementById(`coat_${idx}`).value = lineObj.coating || "OFF";
+            document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
+            document.getElementById(`tot_${idx}`).value = lineObj.total || "";
+            document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "";
+          }
           updateBadge(idx);
           if ((lineObj.deposit || "OFF").toUpperCase() !== "OFF") {
             document.getElementById(`lineBox_${idx}`).classList.add("open");
@@ -528,13 +540,16 @@
 
     function renderLines() {
       const container = document.getElementById("linesContainer");
-      container.innerHTML = PRODUCTION_LINES.map((line, idx) => `
-        <div class="line-box" id="lineBox_${idx}">
-          <div class="line-header" onclick="toggleLine(${idx})">
-            <span class="line-name">${line}</span>
-            <span class="status-badge" id="badge_${idx}">OFF</span>
-          </div>
-          <div class="line-body">
+      container.innerHTML = PRODUCTION_LINES.map((line, idx) => {
+        const depositOnly = isDepositOnlyLine(line);
+        const bodyFields = depositOnly
+          ? `
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Deposit / Produk</label>
+              <input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})">
+            </div>
+          `
+          : `
             <div class="grid-2">
               <div class="form-group">
                 <label>Deposit / Produk</label>
@@ -559,9 +574,20 @@
                 <input type="text" id="tdep_${idx}" placeholder="185+75">
               </div>
             </div>
+          `;
+
+        return `
+          <div class="line-box" id="lineBox_${idx}">
+            <div class="line-header" onclick="toggleLine(${idx})">
+              <span class="line-name">${line}</span>
+              <span class="status-badge" id="badge_${idx}">OFF</span>
+            </div>
+            <div class="line-body">
+              ${bodyFields}
+            </div>
           </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function toggleLine(idx) {
@@ -656,6 +682,16 @@
 
       const linesData = PRODUCTION_LINES.map((lineName, idx) => {
         const dep = document.getElementById(`dep_${idx}`).value.trim() || "OFF";
+        if (isDepositOnlyLine(lineName)) {
+          return {
+            line: lineName,
+            deposit: dep,
+            coating: "",
+            tray: "",
+            total: "",
+            timeDeposit: ""
+          };
+        }
         const isOff = dep.toUpperCase() === "OFF";
         return {
           line: lineName,
