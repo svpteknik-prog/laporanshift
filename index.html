@@ -20,7 +20,7 @@
       --warning: #d97706;
       --warning-soft: rgba(217, 119, 6, 0.16);
       --text-main: #0f172a;
-      --text-muted: #475569;
+      --text-muted: #64748b;
       --header-grad: linear-gradient(135deg, #1e3a8a, #1d4ed8);
       --footer-bg: rgba(255, 255, 255, 0.94);
       --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
@@ -118,6 +118,8 @@
       border: 1px solid var(--border); border-radius: 8px;
       color: var(--text-main); font-size: 13px; outline: none;
     }
+    select.is-placeholder { color: var(--text-muted); }
+    select option[disabled] { color: var(--text-muted); }
     input:focus, select:focus, textarea:focus { border-color: var(--primary); }
 
     .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
@@ -201,6 +203,17 @@
     .remark-group { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
     .job-row { background: var(--bg-card); border-left: 3px solid var(--warning); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px; border-radius: 6px; margin-top: 8px; }
 
+    /* Multi-PIC chips di dalam job row */
+    .pic-picker { display: flex; gap: 6px; align-items: center; }
+    .pic-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; min-height: 24px; }
+    .pic-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent); border-radius: 999px;
+      padding: 2px 9px; font-size: 11px; font-weight: 600;
+    }
+    .pic-chip button { background: none; border: none; color: inherit; font-weight: 700; cursor: pointer; font-size: 12px; line-height: 1; }
+
     .btn {
       border: none; border-radius: 8px; padding: 9px 14px; font-size: 12px;
       font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -268,7 +281,8 @@
         </div>
         <div class="form-group">
           <label>Shift *</label>
-          <select id="shift">
+          <select id="shift" class="is-placeholder" onchange="syncSelectPlaceholder(this)">
+            <option value="" disabled selected>Pilih Shift</option>
             <option value="SHIFT 1">SHIFT 1</option>
             <option value="SHIFT 2">SHIFT 2</option>
             <option value="SHIFT 3">SHIFT 3</option>
@@ -277,7 +291,7 @@
       </div>
       <div class="form-group" style="margin-bottom:0;">
         <label>Supervisor *</label>
-        <select id="supervisor">
+        <select id="supervisor" class="is-placeholder" onchange="syncSelectPlaceholder(this)">
           <option value="" disabled selected>-- Pilih Supervisor --</option>
           <option value="Kelik Harjono">Kelik Harjono</option>
           <option value="Reza Aditya">Reza Aditya</option>
@@ -381,12 +395,19 @@
       initTheme();
       const today = new Date();
       document.getElementById("tanggal").value = today.toISOString().split("T")[0];
+      syncSelectPlaceholder(document.getElementById("shift"));
+      syncSelectPlaceholder(document.getElementById("supervisor"));
       loadTechList();
       renderSelectedTechChips();
       renderLines();
       addRemarkGroup("Mogul 1");
       checkConnection();
     };
+
+    function syncSelectPlaceholder(selectEl) {
+      if (!selectEl) return;
+      selectEl.classList.toggle("is-placeholder", !selectEl.value);
+    }
 
     function initTheme() {
       const saved = localStorage.getItem(THEME_STORAGE_KEY) || "light";
@@ -585,7 +606,10 @@
 
         const iso = parseDisplayDateToIso(rep.tanggal);
         if (iso) document.getElementById("tanggal").value = iso;
-        if (rep.shift) document.getElementById("shift").value = rep.shift;
+
+        const shiftSelect = document.getElementById("shift");
+        shiftSelect.value = rep.shift || "";
+        syncSelectPlaceholder(shiftSelect);
 
         const spvSelect = document.getElementById("supervisor");
         if (rep.supervisor && ![...spvSelect.options].some(o => o.value === rep.supervisor)) {
@@ -595,6 +619,7 @@
           spvSelect.appendChild(opt);
         }
         spvSelect.value = rep.supervisor || "";
+        syncSelectPlaceholder(spvSelect);
 
         selectedTech = new Set(rep.teknisi || []);
         (rep.teknisi || []).forEach(nama => {
@@ -634,14 +659,10 @@
               row.querySelector(".job-start").value = job.mulai || "";
               row.querySelector(".job-end").value = job.selesai || "";
               row.querySelector(".job-dt").value = job.downtime || "";
-              const picSel = row.querySelector(".job-pic");
-              if (job.pic && ![...picSel.options].some(o => o.value === job.pic)) {
-                const opt = document.createElement("option");
-                opt.value = job.pic;
-                opt.textContent = job.pic;
-                picSel.appendChild(opt);
-              }
-              picSel.value = job.pic || "";
+              const pics = Array.isArray(job.pics)
+                ? job.pics
+                : String(job.pic || "").split(",").map(s => s.trim()).filter(Boolean);
+              setRowPics(row, pics);
             });
           });
         } else {
@@ -764,6 +785,7 @@
       const list = document.getElementById(listId);
       const row = document.createElement("div");
       row.className = "job-row";
+      row.dataset.pics = JSON.stringify([]);
       const picOptions = `<option value="">-- Pilih PIC --</option>` + techList.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
       row.innerHTML = `
         <div class="form-group">
@@ -771,17 +793,64 @@
           <textarea class="job-desc" rows="2" placeholder="Contoh: Check clamp feeder dan pelumasan rantai..."></textarea>
         </div>
         <div class="grid-3" style="margin-bottom:8px;">
-          <div><label>Mulai</label><input type="time" class="job-start" onchange="calcDowntime(this)"></div>
-          <div><label>Selesai</label><input type="time" class="job-end" onchange="calcDowntime(this)"></div>
-          <div><label>Downtime (Mnt)</label><input type="number" class="job-dt" placeholder="0"></div>
+          <div><label>Mulai (Opsional)</label><input type="time" class="job-start" onchange="calcDowntime(this)"></div>
+          <div><label>Selesai (Opsional)</label><input type="time" class="job-end" onchange="calcDowntime(this)"></div>
+          <div><label>Downtime (Mnt)</label><input type="number" class="job-dt" placeholder="-"></div>
         </div>
-        <div style="display:flex; gap:8px; align-items:flex-end;">
-          <div style="flex:1;"><label>PIC Teknisi</label><select class="job-pic">${picOptions}</select></div>
-          <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.job-row').remove()">X</button>
+        <div>
+          <label>PIC Teknisi (Bisa lebih dari 1)</label>
+          <div class="pic-picker">
+            <select class="job-pic-select">${picOptions}</select>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addPicToRow(this)">+ PIC</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.job-row').remove()">X</button>
+          </div>
+          <div class="pic-chips"></div>
         </div>
       `;
       list.appendChild(row);
       return row;
+    }
+
+    function getRowPics(row) {
+      try {
+        const arr = JSON.parse(row.dataset.pics || "[]");
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function setRowPics(row, pics) {
+      const unique = [...new Set((pics || []).map(p => String(p).trim()).filter(Boolean))];
+      row.dataset.pics = JSON.stringify(unique);
+      const chipsEl = row.querySelector(".pic-chips");
+      if (!unique.length) {
+        chipsEl.innerHTML = `<span class="history-sub">Belum ada PIC dipilih.</span>`;
+        return;
+      }
+      chipsEl.innerHTML = unique.map(name => `
+        <span class="pic-chip">
+          ${escapeHtml(name)}
+          <button type="button" title="Hapus PIC" onclick="removePicFromRow(this, '${escapeAttr(name)}')">×</button>
+        </span>
+      `).join("");
+    }
+
+    function addPicToRow(btn) {
+      const row = btn.closest(".job-row");
+      const sel = row.querySelector(".job-pic-select");
+      const val = (sel.value || "").trim();
+      if (!val) return;
+      const pics = getRowPics(row);
+      if (!pics.includes(val)) pics.push(val);
+      setRowPics(row, pics);
+      sel.value = "";
+    }
+
+    function removePicFromRow(btn, name) {
+      const row = btn.closest(".job-row");
+      const pics = getRowPics(row).filter(p => p !== name);
+      setRowPics(row, pics);
     }
 
     function calcDowntime(el) {
@@ -795,6 +864,8 @@
         let diff = (eh * 60 + em) - (sh * 60 + sm);
         if (diff < 0) diff += 1440;
         dtInput.value = diff;
+      } else {
+        dtInput.value = "";
       }
     }
 
@@ -808,6 +879,8 @@
       if (!isUrlConfigured()) return alert("⚠️ Isi DEFAULT_SCRIPT_URL di dalam kode terlebih dahulu.");
       const rawDate = document.getElementById("tanggal").value;
       if (!rawDate) return alert("⚠️ Tanggal laporan wajib diisi!");
+      const shift = document.getElementById("shift").value;
+      if (!shift) return alert("⚠️ Pilih shift terlebih dahulu!");
       const supervisor = document.getElementById("supervisor").value;
       if (!supervisor) return alert("⚠️ Pilih supervisor terlebih dahulu!");
       const teknisi = [...selectedTech];
@@ -836,12 +909,26 @@
         grp.querySelectorAll(".job-row").forEach(row => {
           const desc = row.querySelector(".job-desc").value.trim();
           if (desc) {
+            const start = row.querySelector(".job-start").value;
+            const end = row.querySelector(".job-end").value;
+            let dt = row.querySelector(".job-dt").value;
+            if (start && end) {
+              const [sh, sm] = start.split(":").map(Number);
+              const [eh, em] = end.split(":").map(Number);
+              let diff = (eh * 60 + em) - (sh * 60 + sm);
+              if (diff < 0) diff += 1440;
+              dt = String(diff);
+            } else {
+              dt = "";
+            }
+            const pics = getRowPics(row);
             jobs.push({
               desc,
-              mulai: row.querySelector(".job-start").value,
-              selesai: row.querySelector(".job-end").value,
-              downtime: row.querySelector(".job-dt").value,
-              pic: row.querySelector(".job-pic").value
+              mulai: start,
+              selesai: end,
+              downtime: dt,
+              pics,
+              pic: pics.join(", ")
             });
           }
         });
@@ -854,7 +941,7 @@
         startRow: isUpdate ? editTarget.startRow : undefined,
         oldRowCount: isUpdate ? editTarget.rowCount : undefined,
         tanggal: formatTanggalIndo(rawDate),
-        shift: document.getElementById("shift").value,
+        shift,
         supervisor,
         teknisi,
         lines: linesData,
