@@ -90,7 +90,7 @@
 
     /* Teknisi Rapi: Tambah & Hapus */
     .tech-toolbar { display: flex; gap: 6px; margin-bottom: 10px; }
-    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; max-height: 360px; overflow-y: auto; padding-right: 2px; }
     @media (max-width: 480px) { .tech-grid { grid-template-columns: 1fr; } }
 
     .tech-card {
@@ -250,12 +250,15 @@
   <script>
     // Isi URL Web App /exec di sini (tidak ditampilkan di tampilan pengguna)
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHkWrCZjfASB_UOzArWjrJV1aaYDmGu3TTf6tXCLpteOC8oBWtEiS47JJcKsHk9Xz6/exec";
-    const TECH_STORAGE_KEY = "yupi_teknisi_list_v1";
+    const TECH_STORAGE_KEY = "yupi_teknisi_list_v2";
 
     const INITIAL_TEKNISI = [
-      "Fajar Muslim", "Tri Supriyono", "Anen Satya", "Yunus Rivai",
-      "Mahrod", "Tri Cahyono", "Dwi Slamet R", "Salim Sanusi",
-      "Riyawan", "Adi Suhendar", "Aris Sukmawan", "Santo"
+      "Anen Satya", "Mahrod", "Tri Cahyono", "Dwi Slamet", "Salim Sanusi",
+      "Riyawan", "Adi Suhendar", "Aris Sukmawan", "Yunus Rivai", "Yandi",
+      "Wahyu", "Hari Sungkowo", "Heri", "Agung", "Candra",
+      "Ari Supriyadi", "Sumadi", "Fajar", "Kunardi", "Iwan Irawan",
+      "M Tarul", "Wahrun", "Usman", "Triyadi", "Tri Supriyono",
+      "Aril Ardiansyah", "Abdurrahman", "Eko Prastio", "Saeful Rizal", "Dwi Hartanto"
     ];
 
     const PRODUCTION_LINES = [
