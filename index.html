@@ -6,72 +6,82 @@
   <title>Laporan Harian Supervisor - PT. Yupi Indo Jelly Gum</title>
   <style>
     :root {
-      --bg-page: #f1f5f9;
+      --bg-page: #eef2f6;
       --bg-card: #ffffff;
       --bg-input: #f8fafc;
       --bg-subtle: #e2e8f0;
-      --border: #cbd5e1;
-      --primary: #1d4ed8;
-      --primary-soft: rgba(29, 78, 216, 0.1);
-      --accent: #059669;
-      --accent-soft: rgba(5, 150, 105, 0.14);
-      --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.12);
-      --warning: #d97706;
-      --warning-soft: rgba(217, 119, 6, 0.16);
+      --border: #94a3b8;
+      --border-soft: #cbd5e1;
+      --primary: #1e40af;
+      --primary-soft: rgba(30, 64, 175, 0.12);
+      --accent: #047857;
+      --accent-soft: rgba(4, 120, 87, 0.14);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.12);
+      --warning: #b45309;
+      --warning-soft: rgba(180, 83, 9, 0.16);
       --keep: #eab308;
-      --keep-text: #713f12;
+      --keep-text: #422006;
       --text-main: #0f172a;
-      --text-muted: #64748b;
-      --header-grad: linear-gradient(135deg, #1e3a8a, #1d4ed8);
-      --footer-bg: rgba(255, 255, 255, 0.94);
-      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --text-muted: #334155;
+      --header-grad: linear-gradient(135deg, #1e3a8a, #1e40af);
+      --footer-bg: rgba(255, 255, 255, 0.97);
+      --shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
     }
 
     html[data-theme="dark"] {
-      --bg-page: #0f172a;
-      --bg-card: #1e293b;
+      --bg-page: #0b1120;
+      --bg-card: #162033;
       --bg-input: #0f172a;
-      --bg-subtle: #334155;
-      --border: #334155;
-      --primary: #3b82f6;
-      --primary-soft: rgba(59, 130, 246, 0.16);
-      --accent: #10b981;
-      --accent-soft: rgba(16, 185, 129, 0.2);
-      --danger: #f87171;
-      --danger-soft: rgba(239, 68, 68, 0.16);
-      --warning: #f59e0b;
-      --warning-soft: rgba(245, 158, 11, 0.2);
+      --bg-subtle: #26354d;
+      --border: #475569;
+      --border-soft: #334155;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.18);
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, 0.18);
+      --danger: #fca5a5;
+      --danger-soft: rgba(248, 113, 113, 0.18);
+      --warning: #fbbf24;
+      --warning-soft: rgba(251, 191, 36, 0.18);
       --keep: #facc15;
-      --keep-text: #1e293b;
+      --keep-text: #0f172a;
       --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --header-grad: linear-gradient(135deg, #1e3a8a, #0f172a);
-      --footer-bg: rgba(15, 23, 42, 0.95);
-      --shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      --text-muted: #cbd5e1;
+      --header-grad: linear-gradient(135deg, #172554, #0f172a);
+      --footer-bg: rgba(15, 23, 42, 0.97);
+      --shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg-page); color: var(--text-main); padding-bottom: 100px; transition: background-color 0.2s, color 0.2s; }
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.5;
+      padding-bottom: 112px;
+      transition: background-color 0.2s, color 0.2s;
+    }
 
     .header {
       background: var(--header-grad);
-      padding: 12px 14px;
-      border-bottom: 2px solid var(--primary);
+      padding: 14px 16px;
+      border-bottom: 3px solid var(--primary);
       position: sticky; top: 0; z-index: 100;
       box-shadow: var(--shadow);
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .header h1 { font-size: 15px; font-weight: 700; color: #fff; }
-    .header p { font-size: 11px; color: #dbeafe; margin-top: 2px; }
+    .header h1 { font-size: 17px; font-weight: 800; color: #fff; letter-spacing: 0.2px; }
+    .header p { font-size: 12px; color: #e0e7ff; margin-top: 2px; }
 
     .theme-btn {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.18);
       color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.32);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
       border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 11px;
+      padding: 9px 14px;
+      min-height: 40px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
@@ -81,180 +91,249 @@
     .edit-banner {
       display: none;
       background: var(--warning-soft);
-      border-bottom: 1px solid var(--warning);
+      border-bottom: 2px solid var(--warning);
       color: var(--text-main);
-      padding: 8px 14px;
-      font-size: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
     }
     .edit-banner.active { display: flex; }
 
-    .container { padding: 12px; max-width: 720px; margin: 0 auto; }
+    .container { padding: 14px; max-width: 760px; margin: 0 auto; }
 
     .card {
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow);
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
     }
     .card-title {
-      font-size: 12px; font-weight: 700; text-transform: uppercase;
-      color: var(--primary); margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--border); padding-bottom: 6px; gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.5px solid var(--border-soft);
+      padding-bottom: 10px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .conn-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .conn-badge {
       display: inline-flex; align-items: center; gap: 8px;
-      font-size: 12px; font-weight: 600; padding: 6px 12px;
-      border-radius: 999px; background: var(--bg-input); border: 1px solid var(--border);
+      font-size: 13px; font-weight: 700; padding: 8px 14px;
+      border-radius: 999px; background: var(--bg-input); border: 1.5px solid var(--border-soft);
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warning); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warning); }
     .conn-badge.ok .dot { background: var(--accent); }
     .conn-badge.err .dot { background: var(--danger); }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .form-group { margin-bottom: 10px; }
-    label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
-    input, select, textarea {
-      width: 100%; padding: 9px 10px; background: var(--bg-input);
-      border: 1px solid var(--border); border-radius: 8px;
-      color: var(--text-main); font-size: 13px; outline: none;
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    @media (max-width: 560px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
     }
+
+    .form-group { margin-bottom: 12px; }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 13px;
+      min-height: 46px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 15px;
+      outline: none;
+    }
+    textarea { min-height: 78px; resize: vertical; }
     select.is-placeholder { color: var(--text-muted); }
-    select option[disabled] { color: var(--text-muted); }
-    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
 
     .hint-note {
-      font-size: 11px; color: var(--text-muted); background: var(--bg-input);
-      border: 1px dashed var(--border); border-radius: 8px; padding: 8px 10px; margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1.5px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
 
-    .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .history-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .history-item {
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 8px; padding: 10px 12px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--bg-input); border: 1.5px solid var(--border-soft);
+      border-radius: 10px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .history-meta { font-size: 12px; font-weight: 700; }
-    .history-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .history-meta { font-size: 14px; font-weight: 700; }
+    .history-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; }
 
-    /* Teknisi Terpilih (Ringkas di Halaman Utama) */
+    /* Teknisi Terpilih */
     .selected-tech-box {
-      display: flex; flex-wrap: wrap; gap: 6px;
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; min-height: 44px; align-items: center;
+      display: flex; flex-wrap: wrap; gap: 8px;
+      background: var(--bg-input); border: 1.5px solid var(--border-soft);
+      border-radius: 10px; padding: 12px; min-height: 54px; align-items: center;
     }
     .selected-chip {
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 8px;
       background: var(--primary-soft); color: var(--primary);
-      border: 1px solid var(--primary); border-radius: 999px;
-      padding: 4px 10px; font-size: 12px; font-weight: 600;
+      border: 1.5px solid var(--primary); border-radius: 999px;
+      padding: 6px 12px; font-size: 13.5px; font-weight: 700;
     }
     .selected-chip button {
-      background: none; border: none; color: inherit; font-weight: 700; cursor: pointer; font-size: 13px; line-height: 1;
+      background: none; border: none; color: inherit; font-weight: 800; cursor: pointer; font-size: 16px; line-height: 1;
     }
 
-    /* Pop-Up Modal Grid Teknisi */
+    /* Pop-Up Modal */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 300;
-      background: rgba(2, 6, 23, 0.65); backdrop-filter: blur(3px);
+      background: rgba(2, 6, 23, 0.72); backdrop-filter: blur(3px);
       padding: 14px; align-items: center; justify-content: center;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
-      width: 100%; max-width: 640px; max-height: 86vh;
-      background: var(--bg-card); border: 1px solid var(--border);
-      border-radius: 14px; display: flex; flex-direction: column; overflow: hidden;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+      width: 100%; max-width: 660px; max-height: 88vh;
+      background: var(--bg-card); border: 1.5px solid var(--border);
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
     }
     .modal-head {
-      padding: 12px 14px; border-bottom: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 14px 16px; border-bottom: 1.5px solid var(--border-soft);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .modal-head h3 { font-size: 14px; font-weight: 700; }
-    .modal-body { padding: 12px 14px; overflow-y: auto; flex: 1; }
+    .modal-head h3 { font-size: 16px; font-weight: 800; }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; }
     .modal-foot {
-      padding: 10px 14px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 12px 16px; border-top: 1.5px solid var(--border-soft);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .tech-toolbar { display: flex; gap: 6px; margin-bottom: 8px; }
-    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    @media (min-width: 600px) { .tech-grid { grid-template-columns: repeat(3, 1fr); } }
+    .tech-toolbar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tech-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 480px) { .tech-grid { grid-template-columns: 1fr; } }
+    @media (min-width: 640px) { .tech-grid { grid-template-columns: repeat(3, 1fr); } }
 
     .tech-tile {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      background: var(--bg-input); border: 1px solid var(--border);
-      border-radius: 8px; padding: 8px; transition: border-color 0.15s, background 0.15s;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--bg-input); border: 1.5px solid var(--border-soft);
+      border-radius: 10px; padding: 10px;
     }
     .tech-tile.checked { border-color: var(--primary); background: var(--primary-soft); }
     .tech-tile label {
-      display: flex; align-items: center; gap: 7px; margin: 0;
-      color: var(--text-main); font-size: 12px; font-weight: 600; cursor: pointer; flex: 1; min-width: 0;
+      display: flex; align-items: center; gap: 8px; margin: 0;
+      color: var(--text-main); font-size: 14px; font-weight: 600; cursor: pointer; flex: 1; min-width: 0;
     }
     .tech-tile label span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .tech-tile input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--primary); flex-shrink: 0; }
+    .tech-tile input[type="checkbox"] { width: 20px; height: 20px; min-height: 20px; accent-color: var(--primary); flex-shrink: 0; }
     .tech-del {
-      background: var(--danger-soft); border: 1px solid transparent;
-      color: var(--danger); border-radius: 6px; width: 22px; height: 22px;
-      font-size: 13px; line-height: 1; cursor: pointer; flex-shrink: 0;
+      background: var(--danger-soft); border: 1px solid var(--danger);
+      color: var(--danger); border-radius: 8px; width: 30px; height: 30px;
+      font-size: 16px; font-weight: 700; cursor: pointer; flex-shrink: 0;
     }
 
-    .line-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
-    .line-header { padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
-    .line-name { font-weight: 700; font-size: 13px; }
-    .status-badge { font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 700; background: var(--bg-subtle); color: var(--text-muted); }
-    .status-badge.active { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
-    .line-body { padding: 10px 12px; border-top: 1px solid var(--border); display: none; }
+    /* Line Production */
+    .line-box { background: var(--bg-input); border: 1.5px solid var(--border-soft); border-radius: 10px; margin-bottom: 10px; overflow: hidden; }
+    .line-header { padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; min-height: 50px; }
+    .line-name { font-weight: 700; font-size: 15px; }
+    .status-badge { font-size: 12px; padding: 4px 10px; border-radius: 999px; font-weight: 700; background: var(--bg-subtle); color: var(--text-muted); }
+    .status-badge.active { background: var(--accent-soft); color: var(--accent); border: 1.5px solid var(--accent); }
+    .line-body { padding: 14px; border-top: 1.5px solid var(--border-soft); display: none; }
     .line-box.open .line-body { display: block; }
 
-    .remark-group { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
-    .job-row { background: var(--bg-card); border-left: 3px solid var(--warning); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 10px; border-radius: 6px; margin-top: 8px; }
-
-    .pic-picker { display: flex; gap: 6px; align-items: center; }
-    .pic-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; min-height: 24px; }
-    .pic-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: var(--accent-soft); color: var(--accent);
-      border: 1px solid var(--accent); border-radius: 999px;
-      padding: 2px 9px; font-size: 11px; font-weight: 600;
+    /* Remark Group & Collapsible Job */
+    .remark-group {
+      background: var(--bg-input); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 14px;
     }
-    .pic-chip button { background: none; border: none; color: inherit; font-weight: 700; cursor: pointer; font-size: 12px; line-height: 1; }
+    .remark-group-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .remark-line-badge {
+      font-size: 15px; font-weight: 800; color: var(--primary);
+      background: var(--primary-soft); border: 1.5px solid var(--primary);
+      padding: 6px 12px; border-radius: 8px;
+    }
+
+    .job-row {
+      background: var(--bg-card);
+      border-left: 4px solid var(--warning);
+      border-top: 1.5px solid var(--border-soft);
+      border-right: 1.5px solid var(--border-soft);
+      border-bottom: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+    .job-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 12px; background: var(--bg-input); cursor: pointer;
+    }
+    .job-title { font-size: 14px; font-weight: 700; flex: 1; min-width: 0; }
+    .job-summary { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .job-body { padding: 12px; border-top: 1.5px solid var(--border-soft); display: block; }
+    .job-row.collapsed .job-body { display: none; }
+
+    /* Multi-PIC */
+    .pic-picker { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pic-picker select { flex: 1; min-width: 200px; }
+    .pic-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; min-height: 30px; align-items: center; }
+    .pic-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1.5px solid var(--accent); border-radius: 999px;
+      padding: 5px 11px; font-size: 13px; font-weight: 700;
+    }
+    .pic-chip button { background: none; border: none; color: inherit; font-weight: 800; cursor: pointer; font-size: 15px; line-height: 1; }
 
     .btn {
-      border: none; border-radius: 8px; padding: 9px 14px; font-size: 12px;
-      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border: none; border-radius: 10px; padding: 10px 14px; min-height: 42px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .btn-sm { padding: 6px 10px; font-size: 11px; }
+    .btn-sm { padding: 8px 12px; min-height: 38px; font-size: 13px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
-    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1.5px solid var(--danger); }
 
     .footer-bar {
       position: fixed; bottom: 0; left: 0; right: 0;
       background: var(--footer-bg); backdrop-filter: blur(8px);
-      border-top: 1px solid var(--border); padding: 10px 14px;
+      border-top: 2px solid var(--border-soft); padding: 10px 14px;
       display: flex; justify-content: center; z-index: 100;
     }
-    .footer-actions {
-      width: 100%; max-width: 720px; display: flex; gap: 8px;
-    }
+    .footer-actions { width: 100%; max-width: 760px; display: flex; gap: 10px; }
     .btn-keep {
-      padding: 13px 14px; font-size: 13px;
+      padding: 13px 16px; min-height: 48px; font-size: 14px;
       background: var(--keep); color: var(--keep-text);
-      border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
+      border: none; border-radius: 12px; font-weight: 800; cursor: pointer;
       white-space: nowrap; flex-shrink: 0;
     }
     .btn-submit {
-      flex: 1; padding: 13px; font-size: 13px;
-      background: linear-gradient(135deg, #059669, #10b981); color: #fff;
-      border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
+      flex: 1; padding: 13px; min-height: 48px; font-size: 14px;
+      background: linear-gradient(135deg, #047857, #059669); color: #fff;
+      border: none; border-radius: 12px; font-weight: 800; cursor: pointer;
     }
-    .btn-submit.editing { background: linear-gradient(135deg, #d97706, #f59e0b); color: #fff; }
+    .btn-submit.editing { background: linear-gradient(135deg, #b45309, #d97706); color: #fff; }
     .btn-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-    .watermark { text-align: center; font-size: 10px; color: var(--text-muted); opacity: 0.65; margin-top: 16px; letter-spacing: 1px; }
+    .watermark { text-align: center; font-size: 11px; color: var(--text-muted); opacity: 0.75; margin-top: 18px; letter-spacing: 0.8px; }
   </style>
 </head>
 <body>
@@ -280,7 +359,7 @@
           <span class="dot"></span>
           <span id="connText">Menghubungkan ke Sheet...</span>
         </div>
-        <div style="display:flex; gap:6px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn btn-outline btn-sm" onclick="checkConnection()">Cek</button>
           <button type="button" class="btn btn-warning btn-sm" onclick="loadHistory()">Muat Riwayat Edit</button>
         </div>
@@ -331,10 +410,10 @@
     <div class="card">
       <div class="card-title">
         <span>3. Status Deposit & Counter Line</span>
-        <span style="font-size:10px; color:var(--text-muted);">Tap Line untuk isi</span>
+        <span style="font-size:12px; color:var(--text-muted); text-transform:none;">Tap Line untuk isi</span>
       </div>
       <div class="hint-note">
-        ℹ️ <strong>Counter Total</strong> di Google Sheet terisi otomatis saat shift berikutnya menyimpan <strong>Counter Tray</strong> (Counter Tray shift berikutnya − Counter Tray shift sekarang).
+        ℹ️ <strong>Counter Total</strong> di Google Sheet terisi otomatis saat shift berikutnya menyimpan <strong>Counter Tray</strong>.
       </div>
       <div id="linesContainer"></div>
     </div>
@@ -343,7 +422,10 @@
     <div class="card">
       <div class="card-title">
         <span>4. Remark Pekerjaan & Downtime</span>
-        <button type="button" class="btn btn-primary btn-sm" onclick="addRemarkGroup()">+ Tambah Line</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="toggleAllJobs(true)">Tutup Semua</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="openAddLineModal()">+ Tambah Line</button>
+        </div>
       </div>
       <div id="remarksContainer"></div>
     </div>
@@ -371,6 +453,26 @@
       <div class="modal-foot">
         <span class="history-sub" id="modalTechInfo">0 dipilih</span>
         <button type="button" class="btn btn-primary btn-sm" onclick="closeTechModal()">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP MODAL TAMBAH LINE REMARK -->
+  <div class="modal-backdrop" id="addLineModal" onclick="if(event.target===this)closeAddLineModal()">
+    <div class="modal-card" style="max-width:440px;">
+      <div class="modal-head">
+        <h3>Tambah Line Remark</h3>
+        <button type="button" class="btn btn-sm btn-outline" onclick="closeAddLineModal()">Tutup</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:0;">
+          <label>Pilih Line Produksi</label>
+          <select id="modalLineSelect"></select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeAddLineModal()">Batal</button>
+        <button type="button" class="btn btn-primary btn-sm" onclick="confirmAddLineFromModal()">Tambahkan</button>
       </div>
     </div>
   </div>
@@ -494,6 +596,23 @@
     function closeTechModal() {
       document.getElementById("techModal").classList.remove("open");
       renderSelectedTechChips();
+      refreshAllJobPicDropdowns();
+    }
+
+    function openAddLineModal() {
+      const sel = document.getElementById("modalLineSelect");
+      sel.innerHTML = PRODUCTION_LINES.map(l => `<option value="${l}">${l}</option>`).join("");
+      document.getElementById("addLineModal").classList.add("open");
+    }
+
+    function closeAddLineModal() {
+      document.getElementById("addLineModal").classList.remove("open");
+    }
+
+    function confirmAddLineFromModal() {
+      const lineName = document.getElementById("modalLineSelect").value;
+      addRemarkGroup(lineName, true);
+      closeAddLineModal();
     }
 
     function renderSelectedTechChips() {
@@ -686,6 +805,7 @@
                 ? job.pics
                 : String(job.pic || "").split(",").map(s => s.trim()).filter(Boolean);
               setRowPics(row, pics);
+              updateJobSummary(row);
             });
           });
         } else {
@@ -711,7 +831,7 @@
         document.getElementById("editBannerText").innerText = `✏️ Mode Edit: Baris ${editTarget.startRow} (${editTarget.rowCount} baris)`;
         banner.classList.add("active");
         btn.classList.add("editing");
-        btn.innerText = `🔄 UPDATE LAPORAN (BARIS ${editTarget.startRow})`;
+        btn.innerText = `🔄 UPDATE (BARIS ${editTarget.startRow})`;
       } else {
         banner.classList.remove("active");
         btn.classList.remove("editing");
@@ -790,48 +910,94 @@
       const div = document.createElement("div");
       div.className = "remark-group";
       div.id = gId;
-      const options = PRODUCTION_LINES.map(l => `<option value="${l}" ${l === defaultLine ? "selected" : ""}>${l}</option>`).join("");
+      div.dataset.line = defaultLine;
       div.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-          <select class="rem-line" style="font-weight:700; color:var(--primary);">${options}</select>
-          <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('${gId}').remove()">Hapus</button>
+        <div class="remark-group-head">
+          <span class="remark-line-badge">${escapeHtml(defaultLine)}</span>
+          <button type="button" class="btn btn-danger btn-sm" onclick="document.getElementById('${gId}').remove()">Hapus Line</button>
         </div>
         <div class="jobs-list" id="jobs_${gId}"></div>
-        <button type="button" class="btn btn-outline btn-sm" style="margin-top:8px; width:100%;" onclick="addJobRow('jobs_${gId}')">+ Tambah Aktivitas / Problem</button>
+        <button type="button" class="btn btn-outline btn-sm" style="margin-top:10px; width:100%;" onclick="addJobRow('jobs_${gId}')">+ Tambah Aktivitas / Problem</button>
       `;
       container.appendChild(div);
       if (withInitialJob) addJobRow(`jobs_${gId}`);
       return gId;
     }
 
+    function buildPicOptionsHtml(selectedVal = "") {
+      return `<option value="">-- Pilih PIC (otomatis masuk) --</option>` + techList.map(t =>
+        `<option value="${escapeHtml(t)}" ${t === selectedVal ? "selected" : ""}>${escapeHtml(t)}</option>`
+      ).join("");
+    }
+
+    function refreshAllJobPicDropdowns() {
+      document.querySelectorAll(".job-pic-select").forEach(sel => {
+        const current = sel.value;
+        sel.innerHTML = buildPicOptionsHtml(current);
+      });
+    }
+
     function addJobRow(listId) {
       const list = document.getElementById(listId);
+      const idx = list.children.length + 1;
       const row = document.createElement("div");
       row.className = "job-row";
       row.dataset.pics = JSON.stringify([]);
-      const picOptions = `<option value="">-- Pilih PIC --</option>` + techList.map(t => `<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
       row.innerHTML = `
-        <div class="form-group">
-          <label>Uraian Pekerjaan / Problem *</label>
-          <textarea class="job-desc" rows="2" placeholder="Contoh: Check clamp feeder dan pelumasan rantai..."></textarea>
-        </div>
-        <div class="grid-3" style="margin-bottom:8px;">
-          <div><label>Mulai (Opsional)</label><input type="time" class="job-start" onchange="calcDowntime(this)"></div>
-          <div><label>Selesai (Opsional)</label><input type="time" class="job-end" onchange="calcDowntime(this)"></div>
-          <div><label>Downtime (Mnt)</label><input type="number" class="job-dt" placeholder="-"></div>
-        </div>
-        <div>
-          <label>PIC Teknisi (Bisa lebih dari 1)</label>
-          <div class="pic-picker">
-            <select class="job-pic-select">${picOptions}</select>
-            <button type="button" class="btn btn-primary btn-sm" onclick="addPicToRow(this)">+ PIC</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.job-row').remove()">X</button>
+        <div class="job-head" onclick="toggleJobRow(this)">
+          <div style="flex:1; min-width:0;">
+            <div class="job-title">Aktivitas #${idx}</div>
+            <div class="job-summary">Belum ada uraian / PIC</div>
           </div>
-          <div class="pic-chips"></div>
+          <button type="button" class="btn btn-outline btn-sm job-toggle-btn">Tutup</button>
+        </div>
+        <div class="job-body">
+          <div class="form-group">
+            <label>Uraian Pekerjaan / Problem *</label>
+            <textarea class="job-desc" rows="2" placeholder="Contoh: Check clamp feeder dan pelumasan rantai..." oninput="updateJobSummary(this.closest('.job-row'))"></textarea>
+          </div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div><label>Mulai (Opsional)</label><input type="time" class="job-start" onchange="calcDowntime(this)"></div>
+            <div><label>Selesai (Opsional)</label><input type="time" class="job-end" onchange="calcDowntime(this)"></div>
+            <div><label>Downtime (Mnt)</label><input type="number" class="job-dt" placeholder="-" oninput="updateJobSummary(this.closest('.job-row'))"></div>
+          </div>
+          <div>
+            <label>PIC Teknisi (Bisa lebih dari 1)</label>
+            <div class="pic-picker">
+              <select class="job-pic-select" onchange="onPicSelectChange(this)">${buildPicOptionsHtml()}</select>
+              <button type="button" class="btn btn-danger btn-sm" onclick="this.closest('.job-row').remove()">Hapus</button>
+            </div>
+            <div class="pic-chips"></div>
+          </div>
         </div>
       `;
       list.appendChild(row);
       return row;
+    }
+
+    function toggleJobRow(headEl) {
+      const row = headEl.closest(".job-row");
+      row.classList.toggle("collapsed");
+      const btn = row.querySelector(".job-toggle-btn");
+      if (btn) btn.innerText = row.classList.contains("collapsed") ? "Buka" : "Tutup";
+    }
+
+    function toggleAllJobs(collapse) {
+      document.querySelectorAll(".job-row").forEach(row => {
+        row.classList.toggle("collapsed", collapse);
+        const btn = row.querySelector(".job-toggle-btn");
+        if (btn) btn.innerText = collapse ? "Buka" : "Tutup";
+      });
+    }
+
+    function onPicSelectChange(sel) {
+      const val = (sel.value || "").trim();
+      if (!val) return;
+      const row = sel.closest(".job-row");
+      const pics = getRowPics(row);
+      if (!pics.includes(val)) pics.push(val);
+      setRowPics(row, pics);
+      sel.value = "";
     }
 
     function getRowPics(row) {
@@ -849,31 +1015,34 @@
       const chipsEl = row.querySelector(".pic-chips");
       if (!unique.length) {
         chipsEl.innerHTML = `<span class="history-sub">Belum ada PIC dipilih.</span>`;
-        return;
+      } else {
+        chipsEl.innerHTML = unique.map(name => `
+          <span class="pic-chip">
+            ${escapeHtml(name)}
+            <button type="button" title="Hapus PIC" onclick="removePicFromRow(this, '${escapeAttr(name)}')">×</button>
+          </span>
+        `).join("");
       }
-      chipsEl.innerHTML = unique.map(name => `
-        <span class="pic-chip">
-          ${escapeHtml(name)}
-          <button type="button" title="Hapus PIC" onclick="removePicFromRow(this, '${escapeAttr(name)}')">×</button>
-        </span>
-      `).join("");
-    }
-
-    function addPicToRow(btn) {
-      const row = btn.closest(".job-row");
-      const sel = row.querySelector(".job-pic-select");
-      const val = (sel.value || "").trim();
-      if (!val) return;
-      const pics = getRowPics(row);
-      if (!pics.includes(val)) pics.push(val);
-      setRowPics(row, pics);
-      sel.value = "";
+      updateJobSummary(row);
     }
 
     function removePicFromRow(btn, name) {
       const row = btn.closest(".job-row");
       const pics = getRowPics(row).filter(p => p !== name);
       setRowPics(row, pics);
+    }
+
+    function updateJobSummary(row) {
+      if (!row) return;
+      const desc = (row.querySelector(".job-desc").value || "").trim();
+      const dt = (row.querySelector(".job-dt").value || "").trim();
+      const pics = getRowPics(row);
+      const parts = [];
+      if (desc) parts.push(desc);
+      if (dt) parts.push(`DT ${dt} mnt`);
+      if (pics.length) parts.push(`PIC: ${pics.join(", ")}`);
+      const sumEl = row.querySelector(".job-summary");
+      if (sumEl) sumEl.innerText = parts.length ? parts.join(" • ") : "Belum ada uraian / PIC";
     }
 
     function calcDowntime(el) {
@@ -890,6 +1059,7 @@
       } else {
         dtInput.value = "";
       }
+      updateJobSummary(row);
     }
 
     function formatTanggalIndo(isoDate) {
@@ -923,7 +1093,7 @@
 
       const remarksData = [];
       document.querySelectorAll(".remark-group").forEach(grp => {
-        const lineName = grp.querySelector(".rem-line").value;
+        const lineName = grp.dataset.line || "Mogul 1";
         const jobs = [];
         grp.querySelectorAll(".job-row").forEach(row => {
           const desc = row.querySelector(".job-desc").value.trim();
@@ -1066,7 +1236,7 @@
 
       const btn = document.getElementById("btnSave");
       btn.disabled = true;
-      btn.innerText = isUpdate ? "⏳ MEMPERBARUI SPREADSHEET..." : "⏳ MENYIMPAN KE SPREADSHEET...";
+      btn.innerText = isUpdate ? "⏳ MEMPERBARUI SPREADSHEET..." : "⏳ MENYIMPAN KE SHEET...";
 
       try {
         const res = await fetch(DEFAULT_SCRIPT_URL, {
