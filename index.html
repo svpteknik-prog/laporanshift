@@ -976,40 +976,93 @@
     }
 
     function buildGoogleKeepText(data) {
+      const lineMap = {};
+      (data.lines || []).forEach(l => {
+        lineMap[l.line] = l;
+      });
+
+      const getLine = name => lineMap[name] || {
+        line: name, deposit: "OFF", coating: "OFF", tray: "", total: "", timeDeposit: ""
+      };
+
+      const formatMogulBlock = (name, headingPrefix) => {
+        const l = getLine(name);
+        const dep = (l.deposit || "OFF").trim();
+        const isOff = dep.toUpperCase() === "OFF";
+        const coat = isOff ? "" : ((l.coating && l.coating.toUpperCase() !== "OFF") ? l.coating : "");
+        const tray = l.tray || "";
+        const timeDep = (l.timeDeposit && l.timeDeposit !== "0") ? l.timeDeposit : "";
+
+        const header = headingPrefix ? `${headingPrefix}\n` : "";
+        return [
+          `${header}Deposit : ${isOff ? "OFF" : dep}`,
+          `Coating : ${coat}`,
+          `Counter tray : ${tray}`,
+          `Time deposit : ${timeDep}`
+        ].join("\n");
+      };
+
+      const extruder = (getLine("Extruder").deposit || "OFF").trim();
+      const starchless = (getLine("Starchless").deposit || "OFF").trim();
+      const granule = (getLine("Granule").deposit || "OFF").trim();
+      const sauce = (getLine("Sauce").deposit || "OFF").trim();
+      const lolipop = (getLine("Lolipop").deposit || "OFF").trim();
+
       const out = [
         "LAPORAN HARIAN SUPERVISOR",
         "PT. YUPI INDO JELLY GUM (GUNUNG PUTRI)",
-        "TEKNIK PROSES",
+        "TEKNIK DEPARTEMENT",
         "========================================",
-        `Tanggal    : ${data.tanggal}`,
+        `Tanggal    : ${data.tanggal || "-"}`,
         `Shift      : ${data.shift || "-"}`,
         `Supervisor : ${data.supervisor || "-"}`,
         "",
-        "TEKNISI:",
-        ...(data.teknisi.length ? data.teknisi.map((t, i) => `${i + 1}. ${t}`) : ["-"]),
+        "TEKNISI BERTUGAS:",
+        ...(data.teknisi && data.teknisi.length
+          ? data.teknisi.map((t, i) => `${i + 1}. ${t}`)
+          : ["-"]),
         "",
-        "DEPOSIT & COUNTER:",
-        ...data.lines.map(l => {
-          const ex = [];
-          if (!isDepositOnlyLine(l.line) && l.coating && l.coating.toUpperCase() !== "OFF") ex.push(`Coat: ${l.coating}`);
-          if (l.tray) ex.push(`Tray: ${l.tray}`);
-          if (l.total) ex.push(`Total: ${l.total}`);
-          if (l.line !== "Starchless" && l.timeDeposit) ex.push(`Time: ${l.timeDeposit}`);
-          return `• ${l.line}: ${l.deposit}${ex.length ? ` (${ex.join(" | ")})` : ""}`;
-        }),
+        "STATUS DEPOSIT & COUNTER LINE:",
+        formatMogulBlock("Mogul 1", ""),
         "",
-        "REMARK & DOWNTIME:"
+        formatMogulBlock("Mogul 2", "#Mogul 2"),
+        "",
+        formatMogulBlock("Mogul 3", "#Mogul 3"),
+        "",
+        formatMogulBlock("Mogul 4", "#Mogul 4"),
+        "",
+        formatMogulBlock("Mogul 5", "#Mogul 5"),
+        "",
+        "#EXTRUDER",
+        extruder,
+        "",
+        "#Starchless",
+        starchless,
+        "",
+        "#Granule",
+        granule,
+        "",
+        "#Saus",
+        sauce,
+        "",
+        "#Lolipop",
+        lolipop,
+        "",
+        "REMARK PEKERJAAN & DOWNTIME:"
       ];
-      data.remarks.forEach(grp => {
-        out.push(`[${grp.line}]`);
-        grp.jobs.forEach((job, i) => {
+
+      (data.remarks || []).forEach(grp => {
+        out.push(`#${grp.line}`);
+        (grp.jobs || []).forEach((job, i) => {
           const meta = [];
           if (job.mulai && job.selesai) meta.push(`${job.mulai}-${job.selesai}`);
-          if (job.downtime) meta.push(`DT: ${job.downtime}m`);
+          if (job.downtime) meta.push(`DT ${job.downtime}m`);
           if (job.pic) meta.push(`PIC: ${job.pic}`);
           out.push(`${i + 1}. ${job.desc}${meta.length ? ` (${meta.join(" | ")})` : ""}`);
         });
+        out.push("");
       });
+
       return out.join("\n").trim();
     }
 
