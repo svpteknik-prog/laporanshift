@@ -60,7 +60,6 @@
       padding-bottom: 84px;
     }
 
-    /* Header minimalis & fleksibel */
     .header {
       background: var(--header-bg);
       color: #fff;
@@ -75,18 +74,8 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .header-title {
-      font-size: 13px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .header-sub {
-      font-size: 10.5px;
-      color: #cbd5e1;
-      white-space: nowrap;
-    }
+    .header-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-sub { font-size: 10.5px; color: #cbd5e1; white-space: nowrap; }
     .theme-btn {
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
@@ -150,9 +139,7 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-    @media (max-width: 420px) {
-      .grid-3 { grid-template-columns: 1fr; }
-    }
+    @media (max-width: 420px) { .grid-3 { grid-template-columns: 1fr; } }
 
     .form-group { margin-bottom: 8px; }
     label { display: block; font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
@@ -189,7 +176,6 @@
     .history-meta { font-size: 12px; font-weight: 700; }
     .history-sub { font-size: 10.5px; color: var(--text-muted); }
 
-    /* Teknisi Grid langsung di halaman (tanpa pop-up) */
     .tech-toolbar { display: flex; gap: 6px; margin-bottom: 8px; }
     .tech-grid {
       display: grid;
@@ -217,7 +203,6 @@
       border-radius: 5px; width: 20px; height: 20px; font-size: 12px; cursor: pointer; flex-shrink: 0;
     }
 
-    /* Status Deposit & Counter: Grid */
     .lines-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -249,7 +234,6 @@
     .line-body { padding: 8px 9px; border-top: 1px solid var(--border); display: none; }
     .line-box.open .line-body { display: block; }
 
-    /* Remark Pekerjaan & Downtime: langsung di halaman, tanpa pop-up */
     .remark-group {
       background: var(--bg-input);
       border: 1px solid var(--border);
@@ -257,16 +241,10 @@
       padding: 9px;
       margin-bottom: 9px;
     }
-    .remark-group-head {
-      display: flex; gap: 6px; align-items: center; margin-bottom: 7px;
-    }
+    .remark-group-head { display: flex; gap: 6px; align-items: center; margin-bottom: 7px; }
     .remark-group-head select { flex: 1; font-weight: 700; color: var(--primary); }
 
-    .jobs-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 7px;
-    }
+    .jobs-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
     .job-row {
       background: var(--bg-card);
       border-left: 3px solid var(--warning);
@@ -342,7 +320,6 @@
   </div>
 
   <main class="container">
-    <!-- KONEKSI -->
     <section class="card">
       <div class="conn-bar">
         <div class="conn-badge" id="connBadge">
@@ -357,7 +334,6 @@
       <div class="history-list" id="historyList"></div>
     </section>
 
-    <!-- 1. SHIFT & SUPERVISOR -->
     <section class="card">
       <div class="card-title">1. Shift & Supervisor</div>
       <div class="grid-2">
@@ -387,7 +363,6 @@
       </div>
     </section>
 
-    <!-- 2. TEKNISI BERTUGAS (GRID) -->
     <section class="card">
       <div class="card-title">
         <span>2. Teknisi (<span id="techCount">0</span>)</span>
@@ -400,19 +375,17 @@
       <div class="tech-grid" id="teknisiGrid"></div>
     </section>
 
-    <!-- 3. DEPOSIT & COUNTER (GRID) -->
     <section class="card">
       <div class="card-title">
         <span>3. Deposit & Counter Line</span>
         <span style="font-size:10.5px; color:var(--text-muted); text-transform:none;">Tap untuk isi</span>
       </div>
       <div class="hint-note">
-        Counter Total di Sheet otomatis = Counter Tray shift berikutnya − shift sekarang.
+        Time Dep &amp; Counter Starchless masuk ke shift sebelumnya di Sheet; Counter Total Mogul otomatis dari Tray shift berikutnya.
       </div>
       <div class="lines-grid" id="linesContainer"></div>
     </section>
 
-    <!-- 4. REMARK & DOWNTIME (LANGSUNG DI HALAMAN) -->
     <section class="card">
       <div class="card-title">
         <span>4. Remark & Downtime</span>
@@ -663,11 +636,13 @@
           const idx = PRODUCTION_LINES.indexOf(lineObj.line);
           if (idx === -1) return;
           document.getElementById(`dep_${idx}`).value = lineObj.deposit || "OFF";
-          if (!isDepositOnlyLine(lineObj.line)) {
+          document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "";
+          if (lineObj.line === "Starchless") {
+            document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
+          } else if (!isDepositOnlyLine(lineObj.line)) {
             document.getElementById(`coat_${idx}`).value = lineObj.coating || "OFF";
             document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
             document.getElementById(`tot_${idx}`).value = lineObj.total || "";
-            document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "";
           }
           updateBadge(idx);
           if ((lineObj.deposit || "OFF").toUpperCase() !== "OFF") {
@@ -730,10 +705,24 @@
     function renderLines() {
       const container = document.getElementById("linesContainer");
       container.innerHTML = PRODUCTION_LINES.map((line, idx) => {
-        const depositOnly = isDepositOnlyLine(line);
-        const bodyFields = depositOnly
-          ? `<div class="form-group" style="margin-bottom:0;"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>`
-          : `
+        let bodyFields = "";
+        if (line === "Starchless") {
+          bodyFields = `
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Counter (→ Tray Shift -1)</label><input type="text" id="tray_${idx}" placeholder="0"></div>
+            </div>
+            <div class="form-group" style="margin-top:6px; margin-bottom:0;"><label>Time Dep (→ Shift -1)</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
+          `;
+        } else if (isDepositOnlyLine(line)) {
+          bodyFields = `
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Time Dep (→ Shift -1)</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
+            </div>
+          `;
+        } else {
+          bodyFields = `
             <div class="grid-2">
               <div class="form-group"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
               <div class="form-group"><label>Coating</label><input type="text" id="coat_${idx}" value="OFF"></div>
@@ -741,9 +730,10 @@
             <div class="grid-3">
               <div class="form-group" style="margin-bottom:0;"><label>Tray</label><input type="text" id="tray_${idx}" placeholder="0"></div>
               <div class="form-group" style="margin-bottom:0;"><label>Total (Auto)</label><input type="number" id="tot_${idx}" placeholder="Auto"></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Time Dep</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Time Dep (→ -1)</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
             </div>
           `;
+        }
         return `
           <div class="line-box" id="lineBox_${idx}">
             <div class="line-header" onclick="toggleLine(${idx})">
@@ -929,8 +919,19 @@
 
       const linesData = PRODUCTION_LINES.map((lineName, idx) => {
         const dep = document.getElementById(`dep_${idx}`).value.trim() || "OFF";
+        const tdep = document.getElementById(`tdep_${idx}`).value.trim();
+        if (lineName === "Starchless") {
+          return {
+            line: lineName,
+            deposit: dep,
+            coating: "",
+            tray: document.getElementById(`tray_${idx}`).value.trim(),
+            total: "",
+            timeDeposit: tdep
+          };
+        }
         if (isDepositOnlyLine(lineName)) {
-          return { line: lineName, deposit: dep, coating: "", tray: "", total: "", timeDeposit: "" };
+          return { line: lineName, deposit: dep, coating: "", tray: "", total: "", timeDeposit: tdep };
         }
         const isOff = dep.toUpperCase() === "OFF";
         return {
@@ -939,7 +940,7 @@
           coating: isOff ? "OFF" : (document.getElementById(`coat_${idx}`).value.trim() || "OFF"),
           tray: document.getElementById(`tray_${idx}`).value.trim(),
           total: document.getElementById(`tot_${idx}`).value.trim(),
-          timeDeposit: document.getElementById(`tdep_${idx}`).value.trim()
+          timeDeposit: tdep
         };
       });
 
@@ -987,9 +988,8 @@
         "",
         "DEPOSIT & COUNTER:",
         ...data.lines.map(l => {
-          if (isDepositOnlyLine(l.line)) return `• ${l.line}: ${l.deposit}`;
           const ex = [];
-          if (l.coating && l.coating.toUpperCase() !== "OFF") ex.push(`Coat: ${l.coating}`);
+          if (!isDepositOnlyLine(l.line) && l.coating && l.coating.toUpperCase() !== "OFF") ex.push(`Coat: ${l.coating}`);
           if (l.tray) ex.push(`Tray: ${l.tray}`);
           if (l.total) ex.push(`Total: ${l.total}`);
           if (l.timeDeposit) ex.push(`Time: ${l.timeDeposit}`);
