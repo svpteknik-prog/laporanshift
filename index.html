@@ -636,13 +636,15 @@
           const idx = PRODUCTION_LINES.indexOf(lineObj.line);
           if (idx === -1) return;
           document.getElementById(`dep_${idx}`).value = lineObj.deposit || "OFF";
-          document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "";
           if (lineObj.line === "Starchless") {
             document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
           } else if (!isDepositOnlyLine(lineObj.line)) {
             document.getElementById(`coat_${idx}`).value = lineObj.coating || "OFF";
             document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
             document.getElementById(`tot_${idx}`).value = lineObj.total || "";
+            document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "0";
+          } else {
+            document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "0";
           }
           updateBadge(idx);
           if ((lineObj.deposit || "OFF").toUpperCase() !== "OFF") {
@@ -712,13 +714,12 @@
               <div class="form-group" style="margin-bottom:0;"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
               <div class="form-group" style="margin-bottom:0;"><label>Counter (→ Tray Shift -1)</label><input type="text" id="tray_${idx}" placeholder="0"></div>
             </div>
-            <div class="form-group" style="margin-top:6px; margin-bottom:0;"><label>Time Dep (→ Shift -1)</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
           `;
         } else if (isDepositOnlyLine(line)) {
           bodyFields = `
             <div class="grid-2">
               <div class="form-group" style="margin-bottom:0;"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Time Dep (→ Shift -1)</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Time Dep (→ Shift -1)</label><input type="text" id="tdep_${idx}" value="0" placeholder="0"></div>
             </div>
           `;
         } else {
@@ -730,7 +731,7 @@
             <div class="grid-3">
               <div class="form-group" style="margin-bottom:0;"><label>Tray</label><input type="text" id="tray_${idx}" placeholder="0"></div>
               <div class="form-group" style="margin-bottom:0;"><label>Total (Auto)</label><input type="number" id="tot_${idx}" placeholder="Auto"></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Time Dep (→ -1)</label><input type="text" id="tdep_${idx}" placeholder="185+75"></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Time Dep (→ -1)</label><input type="text" id="tdep_${idx}" value="0" placeholder="0"></div>
             </div>
           `;
         }
@@ -919,7 +920,6 @@
 
       const linesData = PRODUCTION_LINES.map((lineName, idx) => {
         const dep = document.getElementById(`dep_${idx}`).value.trim() || "OFF";
-        const tdep = document.getElementById(`tdep_${idx}`).value.trim();
         if (lineName === "Starchless") {
           return {
             line: lineName,
@@ -927,9 +927,11 @@
             coating: "",
             tray: document.getElementById(`tray_${idx}`).value.trim(),
             total: "",
-            timeDeposit: tdep
+            timeDeposit: ""
           };
         }
+        const tdepEl = document.getElementById(`tdep_${idx}`);
+        const tdep = (tdepEl ? tdepEl.value.trim() : "") || "0";
         if (isDepositOnlyLine(lineName)) {
           return { line: lineName, deposit: dep, coating: "", tray: "", total: "", timeDeposit: tdep };
         }
@@ -992,7 +994,7 @@
           if (!isDepositOnlyLine(l.line) && l.coating && l.coating.toUpperCase() !== "OFF") ex.push(`Coat: ${l.coating}`);
           if (l.tray) ex.push(`Tray: ${l.tray}`);
           if (l.total) ex.push(`Total: ${l.total}`);
-          if (l.timeDeposit) ex.push(`Time: ${l.timeDeposit}`);
+          if (l.line !== "Starchless" && l.timeDeposit) ex.push(`Time: ${l.timeDeposit}`);
           return `• ${l.line}: ${l.deposit}${ex.length ? ` (${ex.join(" | ")})` : ""}`;
         }),
         "",
