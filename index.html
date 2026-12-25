@@ -381,7 +381,7 @@
         <span style="font-size:10.5px; color:var(--text-muted); text-transform:none;">Tap untuk isi</span>
       </div>
       <div class="hint-note">
-        Time Dep &amp; Counter Starchless masuk ke shift sebelumnya di Sheet; Counter Total Mogul otomatis dari Tray shift berikutnya.
+        Time Dep Mogul &amp; Counter Starchless masuk ke shift sebelumnya di Sheet; Counter Total Mogul otomatis dari Tray shift berikutnya.
       </div>
       <div class="lines-grid" id="linesContainer"></div>
     </section>
@@ -643,8 +643,6 @@
             document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
             document.getElementById(`tot_${idx}`).value = lineObj.total || "";
             document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "0";
-          } else {
-            document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "0";
           }
           updateBadge(idx);
           if ((lineObj.deposit || "OFF").toUpperCase() !== "OFF") {
@@ -657,7 +655,6 @@
         if (rep.remarks && rep.remarks.length) {
           rep.remarks.forEach(grp => {
             const gId = addRemarkGroup(grp.line || "Mogul 1", false);
-            const jobsList = document.getElementById(`jobs_${gId}`);
             (grp.jobs || []).forEach(job => {
               const row = addJobRow(`jobs_${gId}`);
               row.querySelector(".job-desc").value = job.desc || "";
@@ -717,9 +714,9 @@
           `;
         } else if (isDepositOnlyLine(line)) {
           bodyFields = `
-            <div class="grid-2">
-              <div class="form-group" style="margin-bottom:0;"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Time Dep (→ Shift -1)</label><input type="text" id="tdep_${idx}" value="0" placeholder="0"></div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Deposit</label>
+              <input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})">
             </div>
           `;
         } else {
@@ -930,11 +927,18 @@
             timeDeposit: ""
           };
         }
+        if (isDepositOnlyLine(lineName)) {
+          return {
+            line: lineName,
+            deposit: dep,
+            coating: "",
+            tray: "",
+            total: "",
+            timeDeposit: ""
+          };
+        }
         const tdepEl = document.getElementById(`tdep_${idx}`);
         const tdep = (tdepEl ? tdepEl.value.trim() : "") || "0";
-        if (isDepositOnlyLine(lineName)) {
-          return { line: lineName, deposit: dep, coating: "", tray: "", total: "", timeDeposit: tdep };
-        }
         const isOff = dep.toUpperCase() === "OFF";
         return {
           line: lineName,
@@ -985,7 +989,7 @@
         line: name, deposit: "OFF", coating: "OFF", tray: "", total: "", timeDeposit: ""
       };
 
-      const formatMogulBlock = (name, headingPrefix) => {
+      const formatMogulBlock = (name, heading) => {
         const l = getLine(name);
         const dep = (l.deposit || "OFF").trim();
         const isOff = dep.toUpperCase() === "OFF";
@@ -993,9 +997,9 @@
         const tray = l.tray || "";
         const timeDep = (l.timeDeposit && l.timeDeposit !== "0") ? l.timeDeposit : "";
 
-        const header = headingPrefix ? `${headingPrefix}\n` : "";
         return [
-          `${header}Deposit : ${isOff ? "OFF" : dep}`,
+          heading,
+          `Deposit : ${isOff ? "OFF" : dep}`,
           `Coating : ${coat}`,
           `Counter tray : ${tray}`,
           `Time deposit : ${timeDep}`
@@ -1007,6 +1011,20 @@
       const granule = (getLine("Granule").deposit || "OFF").trim();
       const sauce = (getLine("Sauce").deposit || "OFF").trim();
       const lolipop = (getLine("Lolipop").deposit || "OFF").trim();
+
+      const nonMogulLines = [
+        "#EXTRUDER",
+        extruder,
+        "#Starchless",
+        starchless,
+        "#Granule",
+        granule,
+        "#Saus",
+        sauce
+      ];
+      if (lolipop.toUpperCase() !== "OFF") {
+        nonMogulLines.push("#Lolipop", lolipop);
+      }
 
       const out = [
         "LAPORAN HARIAN SUPERVISOR",
@@ -1023,7 +1041,7 @@
           : ["-"]),
         "",
         "STATUS DEPOSIT & COUNTER LINE:",
-        formatMogulBlock("Mogul 1", ""),
+        formatMogulBlock("Mogul 1", "#Mogul 1"),
         "",
         formatMogulBlock("Mogul 2", "#Mogul 2"),
         "",
@@ -1033,20 +1051,7 @@
         "",
         formatMogulBlock("Mogul 5", "#Mogul 5"),
         "",
-        "#EXTRUDER",
-        extruder,
-        "",
-        "#Starchless",
-        starchless,
-        "",
-        "#Granule",
-        granule,
-        "",
-        "#Saus",
-        sauce,
-        "",
-        "#Lolipop",
-        lolipop,
+        ...nonMogulLines,
         "",
         "REMARK PEKERJAAN & DOWNTIME:"
       ];
