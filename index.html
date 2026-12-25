@@ -167,7 +167,8 @@
       margin-bottom: 8px;
     }
 
-    .history-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .history-list { display: none; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .history-list.active { display: flex; }
     .history-item {
       background: var(--bg-input); border: 1px solid var(--border);
       border-radius: 7px; padding: 8px 10px;
@@ -328,7 +329,7 @@
         </div>
         <div style="display:flex; gap:5px;">
           <button type="button" class="btn btn-outline" onclick="checkConnection()">Cek</button>
-          <button type="button" class="btn btn-warning" onclick="loadHistory()">Riwayat</button>
+          <button type="button" class="btn btn-warning" id="btnHistory" onclick="toggleHistory()">Riwayat</button>
         </div>
       </div>
       <div class="history-list" id="historyList"></div>
@@ -438,16 +439,13 @@
     let selectedTech = new Set();
     let editTarget = null;
     let groupCounter = 0;
+    let historyOpen = false;
 
     window.onload = () => {
       initTheme();
-      document.getElementById("tanggal").value = new Date().toISOString().split("T")[0];
-      syncSelectPlaceholder(document.getElementById("shift"));
-      syncSelectPlaceholder(document.getElementById("supervisor"));
       loadTechList();
-      renderTeknisiGrid();
-      renderLines();
-      addRemarkGroup("Mogul 1", true);
+      hideHistoryList();
+      resetFormToDefault();
       checkConnection();
     };
 
@@ -575,9 +573,32 @@
       return String(s).replace(/'/g, "\\'").replace(/"/g, "&quot;");
     }
 
-    async function loadHistory() {
+    function hideHistoryList() {
+      historyOpen = false;
+      const listEl = document.getElementById("historyList");
+      const btn = document.getElementById("btnHistory");
+      listEl.classList.remove("active");
+      listEl.innerHTML = "";
+      if (btn) btn.innerText = "Riwayat";
+    }
+
+    async function toggleHistory() {
+      if (historyOpen) {
+        hideHistoryList();
+        return;
+      }
+      await loadHistory(true);
+    }
+
+    async function loadHistory(openPanel = true) {
       if (!isUrlConfigured()) return alert("Isi DEFAULT_SCRIPT_URL terlebih dahulu.");
       const listEl = document.getElementById("historyList");
+      const btn = document.getElementById("btnHistory");
+      historyOpen = openPanel;
+      if (openPanel) {
+        listEl.classList.add("active");
+        if (btn) btn.innerText = "Tutup";
+      }
       listEl.innerHTML = `<div class="history-sub">Memuat riwayat...</div>`;
       try {
         const res = await fetch(`${DEFAULT_SCRIPT_URL}?mode=list`, { cache: "no-store" });
@@ -678,6 +699,32 @@
     }
 
     function cancelEdit() { editTarget = null; updateEditUI(); }
+
+    function resetFormToDefault() {
+      editTarget = null;
+      document.getElementById("tanggal").value = new Date().toISOString().split("T")[0];
+
+      const shiftSel = document.getElementById("shift");
+      shiftSel.value = "";
+      syncSelectPlaceholder(shiftSel);
+
+      const spvSel = document.getElementById("supervisor");
+      spvSel.value = "";
+      syncSelectPlaceholder(spvSel);
+
+      document.getElementById("extraTech").value = "";
+      selectedTech = new Set();
+      renderTeknisiGrid();
+
+      renderLines();
+
+      document.getElementById("remarksContainer").innerHTML = "";
+      groupCounter = 0;
+      addRemarkGroup("Mogul 1", true);
+
+      hideHistoryList();
+      updateEditUI();
+    }
 
     function updateEditUI() {
       const banner = document.getElementById("editBanner");
@@ -1111,8 +1158,8 @@
         const result = await res.json();
         if (result.status === "success") {
           alert("✅ " + result.message);
-          cancelEdit();
-          loadHistory();
+          resetFormToDefault();
+          window.scrollTo({ top: 0, behavior: "smooth" });
         } else {
           alert("❌ " + (result.message || "Gagal"));
         }
