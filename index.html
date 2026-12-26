@@ -26,6 +26,18 @@
       --header-bg: #1e3a8a;
       --footer-bg: rgba(255, 255, 255, 0.96);
       --shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+
+      /* Pastel per line (Light) */
+      --line-mogul-1-bg: #eff6ff; --line-mogul-1-bd: #93c5fd; --line-mogul-1-tx: #1e40af;
+      --line-mogul-2-bg: #f0fdf4; --line-mogul-2-bd: #86efac; --line-mogul-2-tx: #166534;
+      --line-mogul-3-bg: #fefce8; --line-mogul-3-bd: #fde047; --line-mogul-3-tx: #854d0e;
+      --line-mogul-4-bg: #fdf2f8; --line-mogul-4-bd: #f9a8d4; --line-mogul-4-tx: #9d174d;
+      --line-mogul-5-bg: #f5f3ff; --line-mogul-5-bd: #c4b5fd; --line-mogul-5-tx: #5b21b6;
+      --line-extruder-bg: #fff7ed; --line-extruder-bd: #fdba74; --line-extruder-tx: #9a3412;
+      --line-starchless-bg: #ecfeff; --line-starchless-bd: #67e8f9; --line-starchless-tx: #155e75;
+      --line-granule-bg: #f7fee7; --line-granule-bd: #bef264; --line-granule-tx: #3f6212;
+      --line-sauce-bg: #fef2f2; --line-sauce-bd: #fca5a5; --line-sauce-tx: #991b1b;
+      --line-lolipop-bg: #eef2ff; --line-lolipop-bd: #a5b4fc; --line-lolipop-tx: #3730a3;
     }
 
     html[data-theme="dark"] {
@@ -49,7 +61,30 @@
       --header-bg: #0f172a;
       --footer-bg: rgba(15, 23, 42, 0.96);
       --shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+
+      /* Pastel gelap per line (Dark) */
+      --line-mogul-1-bg: #172554; --line-mogul-1-bd: #3b82f6; --line-mogul-1-tx: #bfdbfe;
+      --line-mogul-2-bg: #052e16; --line-mogul-2-bd: #22c55e; --line-mogul-2-tx: #bbf7d0;
+      --line-mogul-3-bg: #422006; --line-mogul-3-bd: #eab308; --line-mogul-3-tx: #fef08a;
+      --line-mogul-4-bg: #500724; --line-mogul-4-bd: #ec4899; --line-mogul-4-tx: #fbcfe8;
+      --line-mogul-5-bg: #2e1065; --line-mogul-5-bd: #a855f7; --line-mogul-5-tx: #e9d5ff;
+      --line-extruder-bg: #431407; --line-extruder-bd: #f97316; --line-extruder-tx: #fed7aa;
+      --line-starchless-bg: #083344; --line-starchless-bd: #06b6d4; --line-starchless-tx: #a5f3fc;
+      --line-granule-bg: #1a2e05; --line-granule-bd: #84cc16; --line-granule-tx: #ecfccb;
+      --line-sauce-bg: #450a0a; --line-sauce-bd: #ef4444; --line-sauce-tx: #fecaca;
+      --line-lolipop-bg: #1e1b4b; --line-lolipop-bd: #6366f1; --line-lolipop-tx: #c7d2fe;
     }
+
+    .line-theme-mogul-1 { --l-bg: var(--line-mogul-1-bg); --l-bd: var(--line-mogul-1-bd); --l-tx: var(--line-mogul-1-tx); }
+    .line-theme-mogul-2 { --l-bg: var(--line-mogul-2-bg); --l-bd: var(--line-mogul-2-bd); --l-tx: var(--line-mogul-2-tx); }
+    .line-theme-mogul-3 { --l-bg: var(--line-mogul-3-bg); --l-bd: var(--line-mogul-3-bd); --l-tx: var(--line-mogul-3-tx); }
+    .line-theme-mogul-4 { --l-bg: var(--line-mogul-4-bg); --l-bd: var(--line-mogul-4-bd); --l-tx: var(--line-mogul-4-tx); }
+    .line-theme-mogul-5 { --l-bg: var(--line-mogul-5-bg); --l-bd: var(--line-mogul-5-bd); --l-tx: var(--line-mogul-5-tx); }
+    .line-theme-extruder { --l-bg: var(--line-extruder-bg); --l-bd: var(--line-extruder-bd); --l-tx: var(--line-extruder-tx); }
+    .line-theme-starchless { --l-bg: var(--line-starchless-bg); --l-bd: var(--line-starchless-bd); --l-tx: var(--line-starchless-tx); }
+    .line-theme-granule { --l-bg: var(--line-granule-bg); --l-bd: var(--line-granule-bd); --l-tx: var(--line-granule-tx); }
+    .line-theme-sauce { --l-bg: var(--line-sauce-bg); --l-bd: var(--line-sauce-bd); --l-tx: var(--line-sauce-tx); }
+    .line-theme-lolipop { --l-bg: var(--line-lolipop-bg); --l-bd: var(--line-lolipop-bd); --l-tx: var(--line-lolipop-tx); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body {
@@ -211,8 +246,8 @@
     }
     @media (min-width: 640px) { .lines-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     .line-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
+      background: var(--l-bg, var(--bg-input));
+      border: 1.5px solid var(--l-bd, var(--border));
       border-radius: 8px;
       overflow: hidden;
     }
@@ -225,30 +260,33 @@
       gap: 4px;
       cursor: pointer;
     }
-    .line-name { font-weight: 700; font-size: 12px; }
+    .line-name { font-weight: 700; font-size: 12px; color: var(--l-tx, var(--text-main)); }
     .status-badge {
       font-size: 10px; padding: 2px 6px; border-radius: 999px;
-      font-weight: 700; background: var(--bg-subtle); color: var(--text-muted);
+      font-weight: 700; background: var(--bg-card); color: var(--text-muted);
+      border: 1px solid var(--l-bd, var(--border));
       max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .status-badge.active { background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); }
-    .line-body { padding: 8px 9px; border-top: 1px solid var(--border); display: none; }
+    .line-body { padding: 8px 9px; border-top: 1px solid var(--l-bd, var(--border)); background: var(--bg-card); display: none; }
     .line-box.open .line-body { display: block; }
 
     .remark-group {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
+      background: var(--l-bg, var(--bg-input));
+      border: 1.5px solid var(--l-bd, var(--border));
       border-radius: 9px;
       padding: 9px;
       margin-bottom: 9px;
     }
-    .remark-group-head { display: flex; gap: 6px; align-items: center; margin-bottom: 7px; }
-    .remark-group-head select { flex: 1; font-weight: 700; color: var(--primary); }
+    .remark-group-head { display: flex; gap: 6px; align-items: center; }
+    .remark-group-head select { flex: 1; font-weight: 700; color: var(--l-tx, var(--primary)); background: var(--bg-card); border-color: var(--l-bd, var(--border)); }
+    .remark-group-body { margin-top: 7px; }
+    .remark-group.collapsed .remark-group-body { display: none; }
 
     .jobs-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
     .job-row {
       background: var(--bg-card);
-      border-left: 3px solid var(--warning);
+      border-left: 3px solid var(--l-bd, var(--warning));
       border-top: 1px solid var(--border);
       border-right: 1px solid var(--border);
       border-bottom: 1px solid var(--border);
@@ -282,7 +320,7 @@
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-warning { background: var(--warning); color: #fff; }
-    .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+    .btn-outline { background: var(--bg-card); border: 1px solid var(--primary); color: var(--primary); }
     .btn-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
 
     .footer-bar {
@@ -340,7 +378,7 @@
       <div class="grid-2">
         <div class="form-group">
           <label>Tanggal *</label>
-          <input type="date" id="tanggal" required>
+          <input type="date" id="tanggal" required onchange="onTanggalChange()">
         </div>
         <div class="form-group">
           <label>Shift *</label>
@@ -379,7 +417,7 @@
     <section class="card">
       <div class="card-title">
         <span>3. Deposit & Counter Line</span>
-        <span style="font-size:10.5px; color:var(--text-muted); text-transform:none;">Tap untuk isi</span>
+        <span style="font-size:10.5px; color:var(--text-muted); text-transform:none;">Default tertutup • Tap untuk isi</span>
       </div>
       <div class="hint-note">
         Time Dep Mogul &amp; Counter Starchless masuk ke shift sebelumnya di Sheet; Counter Total Mogul otomatis dari Tray shift berikutnya.
@@ -391,8 +429,8 @@
       <div class="card-title">
         <span>4. Remark & Downtime</span>
         <div style="display:flex; gap:5px;">
-          <button type="button" class="btn btn-outline" onclick="toggleAllJobs(true)">Tutup</button>
-          <button type="button" class="btn btn-primary" onclick="addRemarkGroup('Mogul 1', true)">+ Line</button>
+          <button type="button" class="btn btn-outline" onclick="toggleAllRemarkGroups(true)">Tutup</button>
+          <button type="button" class="btn btn-primary" onclick="addRemarkGroup('Mogul 1', true, true)">+ Line</button>
         </div>
       </div>
       <div id="remarksContainer"></div>
@@ -433,6 +471,11 @@
 
     function isDepositOnlyLine(lineName) {
       return DEPOSIT_ONLY_LINES.has(lineName);
+    }
+
+    function lineThemeClass(lineName) {
+      const slug = String(lineName || "Mogul 1").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      return `line-theme-${slug}`;
     }
 
     let techList = [];
@@ -573,6 +616,32 @@
       return String(s).replace(/'/g, "\\'").replace(/"/g, "&quot;");
     }
 
+    function normalizeDateKey(val) {
+      const raw = String(val || "").trim();
+      if (!raw) return "";
+      const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, "0")}-${String(isoMatch[3]).padStart(2, "0")}`;
+      }
+      const months = {
+        jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06",
+        jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12"
+      };
+      const monMatch = raw.match(/^(\d{1,2})[-/\s]([A-Za-z]{3})[-/\s](\d{4})$/);
+      if (monMatch && months[monMatch[2].toLowerCase()]) {
+        return `${monMatch[3]}-${months[monMatch[2].toLowerCase()]}-${String(monMatch[1]).padStart(2, "0")}`;
+      }
+      const numMatch = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (numMatch) {
+        return `${numMatch[3]}-${String(numMatch[2]).padStart(2, "0")}-${String(numMatch[1]).padStart(2, "0")}`;
+      }
+      return raw.toLowerCase();
+    }
+
+    function onTanggalChange() {
+      if (historyOpen) loadHistory(true);
+    }
+
     function hideHistoryList() {
       historyOpen = false;
       const listEl = document.getElementById("historyList");
@@ -592,6 +661,10 @@
 
     async function loadHistory(openPanel = true) {
       if (!isUrlConfigured()) return alert("Isi DEFAULT_SCRIPT_URL terlebih dahulu.");
+      const rawDate = document.getElementById("tanggal").value;
+      const targetKey = normalizeDateKey(rawDate);
+      const displayDate = formatTanggalIndo(rawDate);
+
       const listEl = document.getElementById("historyList");
       const btn = document.getElementById("btnHistory");
       historyOpen = openPanel;
@@ -599,13 +672,21 @@
         listEl.classList.add("active");
         if (btn) btn.innerText = "Tutup";
       }
-      listEl.innerHTML = `<div class="history-sub">Memuat riwayat...</div>`;
+
+      if (!targetKey) {
+        listEl.innerHTML = `<div class="history-sub">Pilih tanggal terlebih dahulu untuk melihat riwayat.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = `<div class="history-sub">Memuat riwayat tanggal ${escapeHtml(displayDate)}...</div>`;
       try {
         const res = await fetch(`${DEFAULT_SCRIPT_URL}?mode=list`, { cache: "no-store" });
         const data = await res.json();
-        const items = data.items || [];
+        const allItems = data.items || [];
+        const items = allItems.filter(item => normalizeDateKey(item.tanggal) === targetKey);
+
         if (!items.length) {
-          listEl.innerHTML = `<div class="history-sub">Belum ada laporan.</div>`;
+          listEl.innerHTML = `<div class="history-sub">Tidak ada laporan pada tanggal ${escapeHtml(displayDate)}.</div>`;
           return;
         }
         listEl.innerHTML = items.map(item => `
@@ -663,7 +744,8 @@
             document.getElementById(`coat_${idx}`).value = lineObj.coating || "OFF";
             document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
             document.getElementById(`tot_${idx}`).value = lineObj.total || "";
-            document.getElementById(`tdep_${idx}`).value = lineObj.timeDeposit || "0";
+            const tdepEl = document.getElementById(`tdep_${idx}`);
+            if (tdepEl) tdepEl.value = lineObj.timeDeposit || "0";
           }
           updateBadge(idx);
           if ((lineObj.deposit || "OFF").toUpperCase() !== "OFF") {
@@ -675,7 +757,7 @@
         groupCounter = 0;
         if (rep.remarks && rep.remarks.length) {
           rep.remarks.forEach(grp => {
-            const gId = addRemarkGroup(grp.line || "Mogul 1", false);
+            const gId = addRemarkGroup(grp.line || "Mogul 1", false, false);
             (grp.jobs || []).forEach(job => {
               const row = addJobRow(`jobs_${gId}`);
               row.querySelector(".job-desc").value = job.desc || "";
@@ -688,7 +770,7 @@
             });
           });
         } else {
-          addRemarkGroup("Mogul 1", true);
+          addRemarkGroup("Mogul 1", true, true);
         }
 
         updateEditUI();
@@ -720,7 +802,7 @@
 
       document.getElementById("remarksContainer").innerHTML = "";
       groupCounter = 0;
-      addRemarkGroup("Mogul 1", true);
+      addRemarkGroup("Mogul 1", true, true);
 
       hideHistoryList();
       updateEditUI();
@@ -780,7 +862,7 @@
           `;
         }
         return `
-          <div class="line-box" id="lineBox_${idx}">
+          <div class="line-box ${lineThemeClass(line)}" id="lineBox_${idx}">
             <div class="line-header" onclick="toggleLine(${idx})">
               <span class="line-name">${line}</span>
               <span class="status-badge" id="badge_${idx}">OFF</span>
@@ -805,24 +887,48 @@
       }
     }
 
-    function addRemarkGroup(defaultLine = "Mogul 1", withInitialJob = true) {
+    function applyRemarkGroupTheme(grpEl, lineName) {
+      PRODUCTION_LINES.forEach(l => grpEl.classList.remove(lineThemeClass(l)));
+      grpEl.classList.add(lineThemeClass(lineName));
+    }
+
+    function addRemarkGroup(defaultLine = "Mogul 1", withInitialJob = true, collapsedDefault = true) {
       groupCounter++;
       const gId = `grp_${groupCounter}`;
       const options = PRODUCTION_LINES.map(l => `<option value="${l}" ${l === defaultLine ? "selected" : ""}>${l}</option>`).join("");
       const div = document.createElement("div");
-      div.className = "remark-group";
+      div.className = `remark-group ${lineThemeClass(defaultLine)} ${collapsedDefault ? "collapsed" : ""}`;
       div.id = gId;
       div.innerHTML = `
         <div class="remark-group-head">
-          <select class="rem-line">${options}</select>
+          <select class="rem-line" onchange="applyRemarkGroupTheme(this.closest('.remark-group'), this.value)">${options}</select>
+          <button type="button" class="btn btn-outline remark-toggle-btn" onclick="toggleRemarkGroup('${gId}')">${collapsedDefault ? "Buka" : "Tutup"}</button>
           <button type="button" class="btn btn-danger" onclick="document.getElementById('${gId}').remove()">Hapus</button>
         </div>
-        <div class="jobs-grid" id="jobs_${gId}"></div>
-        <button type="button" class="btn btn-outline" style="margin-top:7px; width:100%;" onclick="addJobRow('jobs_${gId}')">+ Aktivitas</button>
+        <div class="remark-group-body">
+          <div class="jobs-grid" id="jobs_${gId}"></div>
+          <button type="button" class="btn btn-outline" style="margin-top:7px; width:100%;" onclick="addJobRow('jobs_${gId}')">+ Aktivitas</button>
+        </div>
       `;
       document.getElementById("remarksContainer").appendChild(div);
       if (withInitialJob) addJobRow(`jobs_${gId}`);
       return gId;
+    }
+
+    function toggleRemarkGroup(gId) {
+      const grp = document.getElementById(gId);
+      if (!grp) return;
+      const isCollapsed = grp.classList.toggle("collapsed");
+      const btn = grp.querySelector(".remark-toggle-btn");
+      if (btn) btn.innerText = isCollapsed ? "Buka" : "Tutup";
+    }
+
+    function toggleAllRemarkGroups(collapse) {
+      document.querySelectorAll(".remark-group").forEach(grp => {
+        grp.classList.toggle("collapsed", collapse);
+        const btn = grp.querySelector(".remark-toggle-btn");
+        if (btn) btn.innerText = collapse ? "Buka" : "Tutup";
+      });
     }
 
     function buildPicOptionsHtml(selectedVal = "") {
@@ -878,14 +984,6 @@
       row.classList.toggle("collapsed");
       const btn = row.querySelector(".job-toggle-btn");
       if (btn) btn.innerText = row.classList.contains("collapsed") ? "Buka" : "Tutup";
-    }
-
-    function toggleAllJobs(collapse) {
-      document.querySelectorAll(".job-row").forEach(row => {
-        row.classList.toggle("collapsed", collapse);
-        const btn = row.querySelector(".job-toggle-btn");
-        if (btn) btn.innerText = collapse ? "Buka" : "Tutup";
-      });
     }
 
     function onPicSelectChange(sel) {
