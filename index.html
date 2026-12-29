@@ -19,8 +19,8 @@
       --danger-soft: rgba(220, 38, 38, 0.12);
       --warning: #d97706;
       --warning-soft: rgba(217, 119, 6, 0.16);
-      --keep: #eab308;
-      --keep-text: #422006;
+      --wa: #16a34a;
+      --wa-text: #ffffff;
       --text-main: #0f172a;
       --text-muted: #475569;
       --header-bg: #1e3a8a;
@@ -54,8 +54,8 @@
       --danger-soft: rgba(248, 113, 113, 0.16);
       --warning: #fbbf24;
       --warning-soft: rgba(251, 191, 36, 0.18);
-      --keep: #facc15;
-      --keep-text: #0f172a;
+      --wa: #22c55e;
+      --wa-text: #052e16;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --header-bg: #0f172a;
@@ -374,9 +374,9 @@
       padding: 8px 10px; display: flex; justify-content: center; z-index: 100;
     }
     .footer-actions { width: 100%; max-width: 760px; display: flex; gap: 7px; }
-    .btn-keep {
+    .btn-wa {
       padding: 10px 12px; font-size: 12px; font-weight: 700;
-      background: var(--keep); color: var(--keep-text); border: none; border-radius: 9px; cursor: pointer;
+      background: var(--wa); color: var(--wa-text); border: none; border-radius: 9px; cursor: pointer;
       white-space: nowrap;
     }
     .btn-submit {
@@ -486,13 +486,14 @@
 
   <footer class="footer-bar">
     <div class="footer-actions">
-      <button type="button" class="btn-keep" onclick="copyToGoogleKeep()">📋 Keep</button>
+      <button type="button" class="btn-wa" onclick="sendToWhatsApp()">💬 WA</button>
       <button type="button" class="btn-submit" id="btnSave" onclick="submitReport()">💾 SIMPAN KE SHEET</button>
     </div>
   </footer>
 
   <script>
     const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwHkWrCZjfASB_UOzArWjrJV1aaYDmGu3TTf6tXCLpteOC8oBWtEiS47JJcKsHk9Xz6/exec";
+    const WA_TARGET_PHONE = "08179020273";
     const TECH_STORAGE_KEY = "yupi_teknisi_list_v2";
     const THEME_STORAGE_KEY = "yupi_theme_mode_v1";
 
@@ -1169,7 +1170,7 @@
       return { rawDate, tanggal: formatTanggalIndo(rawDate), shift, supervisor, teknisi, lines: linesData, remarks: remarksData };
     }
 
-    function buildGoogleKeepText(data) {
+    function buildWhatsAppText(data) {
       const lineMap = {};
       (data.lines || []).forEach(l => {
         lineMap[l.line] = l;
@@ -1261,15 +1262,25 @@
       return out.join("\n").trim();
     }
 
-    async function copyToGoogleKeep() {
-      const text = buildGoogleKeepText(collectFormData());
+    function normalizeWaPhone(phone) {
+      const digits = String(phone || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) return "62" + digits.slice(1);
+      return digits;
+    }
+
+    async function sendToWhatsApp() {
+      const text = buildWhatsAppText(collectFormData());
+      const phone = normalizeWaPhone(WA_TARGET_PHONE);
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+
       try {
         await navigator.clipboard.writeText(text);
-        alert("Tersalin ke clipboard. Membuka Google Keep...");
-        window.open("https://keep.google.com/", "_blank", "noopener");
+        alert("Teks disalin ke clipboard. Membuka WhatsApp ke 08179020273...");
       } catch {
-        prompt("Salin teks manual:", text);
+        prompt("Salin teks manual sebelum membuka WA:", text);
       }
+
+      window.open(waUrl, "_blank", "noopener");
     }
 
     async function submitReport() {
