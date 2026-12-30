@@ -538,6 +538,14 @@
       checkConnection();
     };
 
+    function getLocalIsoDate() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function syncSelectPlaceholder(el) {
       if (el) el.classList.toggle("is-placeholder", !el.value);
     }
@@ -681,6 +689,10 @@
       if (numMatch) {
         return `${numMatch[3]}-${String(numMatch[2]).padStart(2, "0")}-${String(numMatch[1]).padStart(2, "0")}`;
       }
+      const parsed = new Date(raw);
+      if (!isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+      }
       return raw.toLowerCase();
     }
 
@@ -756,10 +768,19 @@
         const data = await res.json();
         if (data.status !== "ok" || !data.report) return alert("Gagal memuat blok.");
         const rep = data.report;
-        editTarget = { startRow: rep.startRow, rowCount: rep.rowCount };
 
         const iso = parseDisplayDateToIso(rep.tanggal);
-        if (iso) document.getElementById("tanggal").value = iso;
+        if (!iso) {
+          return alert(`Format tanggal laporan ("${rep.tanggal}") tidak valid, edit dibatalkan.`);
+        }
+        document.getElementById("tanggal").value = iso;
+
+        editTarget = {
+          startRow: rep.startRow,
+          rowCount: rep.rowCount,
+          origTanggal: formatTanggalIndo(iso),
+          origShift: rep.shift || ""
+        };
 
         const shiftSel = document.getElementById("shift");
         shiftSel.value = rep.shift || "";
@@ -830,7 +851,7 @@
 
     function resetFormToDefault() {
       editTarget = null;
-      document.getElementById("tanggal").value = new Date().toISOString().split("T")[0];
+      document.getElementById("tanggal").value = getLocalIsoDate();
 
       const shiftSel = document.getElementById("shift");
       shiftSel.value = "";
@@ -858,10 +879,11 @@
       const banner = document.getElementById("editBanner");
       const btn = document.getElementById("btnSave");
       if (editTarget) {
-        document.getElementById("editBannerText").innerText = `Edit Baris ${editTarget.startRow}`;
+        const label = `${editTarget.origTanggal || ""} ${editTarget.origShift || ""}`.trim();
+        document.getElementById("editBannerText").innerText = `Edit ${label} (Baris ${editTarget.startRow})`;
         banner.classList.add("active");
         btn.classList.add("editing");
-        btn.innerText = `🔄 UPDATE (BARIS ${editTarget.startRow})`;
+        btn.innerText = `🔄 UPDATE (${editTarget.origTanggal || "BARIS " + editTarget.startRow})`;
       } else {
         banner.classList.remove("active");
         btn.classList.remove("editing");
@@ -870,10 +892,33 @@
     }
 
     function parseDisplayDateToIso(str) {
-      const months = { Jan:"01",Feb:"02",Mar:"03",Apr:"04",May:"05",Jun:"06",Jul:"07",Aug:"08",Sep:"09",Oct:"10",Nov:"11",Dec:"12" };
-      const m = String(str || "").match(/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/);
-      if (!m || !months[m[2]]) return "";
-      return `${m[3]}-${months[m[2]]}-${String(m[1]).padStart(2, "0")}`;
+      const raw = String(str || "").trim();
+      if (!raw) return "";
+
+      const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${String(isoMatch[2]).padStart(2, "0")}-${String(isoMatch[3]).padStart(2, "0")}`;
+      }
+
+      const months = {
+        jan:"01", feb:"02", mar:"03", apr:"04", may:"05", jun:"06",
+        jul:"07", aug:"08", sep:"09", oct:"10", nov:"11", dec:"12"
+      };
+      const m = raw.match(/^(\d{1,2})[-/\s]([A-Za-z]{3})[-/\s](\d{4})$/);
+      if (m && months[m[2].toLowerCase()]) {
+        return `${m[3]}-${months[m[2].toLowerCase()]}-${String(m[1]).padStart(2, "0")}`;
+      }
+
+      const numMatch = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      if (numMatch) {
+        return `${numMatch[3]}-${String(numMatch[2]).padStart(2, "0")}-${String(numMatch[1]).padStart(2, "0")}`;
+      }
+
+      const parsed = new Date(raw);
+      if (!isNaN(parsed.getTime())) {
+        return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
+      }
+      return "";
     }
 
     function renderLines() {
@@ -1296,8 +1341,14 @@
         action: isUpdate ? "update" : "create",
         startRow: isUpdate ? editTarget.startRow : undefined,
         oldRowCount: isUpdate ? editTarget.rowCount : undefined,
-        tanggal: data.tanggal, shift: data.shift, supervisor: data.supervisor,
-        teknisi: data.teknisi, lines: data.lines, remarks: data.remarks
+        origTanggal: isUpdate ? editTarget.origTanggal : undefined,
+        origShift: isUpdate ? editTarget.origShift : undefined,
+        tanggal: data.tanggal,
+        shift: data.shift,
+        supervisor: data.supervisor,
+        teknisi: data.teknisi,
+        lines: data.lines,
+        remarks: data.remarks
       };
 
       const btn = document.getElementById("btnSave");
