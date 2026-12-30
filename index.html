@@ -277,7 +277,7 @@
       background: rgba(15, 23, 42, 0.28);
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.35);
-      max-width: 96px;
+      max-width: 110px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -804,18 +804,22 @@
         (rep.lines || []).forEach(lineObj => {
           const idx = PRODUCTION_LINES.indexOf(lineObj.line);
           if (idx === -1) return;
-          document.getElementById(`dep_${idx}`).value = lineObj.deposit || "OFF";
+          const depVal = lineObj.deposit || "OFF";
+          const coatVal = lineObj.coating || "OFF";
+          document.getElementById(`dep_${idx}`).value = depVal;
           if (lineObj.line === "Starchless") {
             document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
           } else if (!isDepositOnlyLine(lineObj.line)) {
-            document.getElementById(`coat_${idx}`).value = lineObj.coating || "OFF";
+            document.getElementById(`coat_${idx}`).value = coatVal;
             document.getElementById(`tray_${idx}`).value = lineObj.tray || "";
             document.getElementById(`tot_${idx}`).value = lineObj.total || "";
             const tdepEl = document.getElementById(`tdep_${idx}`);
             if (tdepEl) tdepEl.value = lineObj.timeDeposit || "0";
           }
           updateBadge(idx);
-          if ((lineObj.deposit || "OFF").toUpperCase() !== "OFF") {
+          const hasActiveDep = depVal.toUpperCase() !== "OFF";
+          const hasActiveCoat = !isDepositOnlyLine(lineObj.line) && coatVal.toUpperCase() !== "OFF";
+          if (hasActiveDep || hasActiveCoat) {
             document.getElementById(`lineBox_${idx}`).classList.add("open");
           }
         });
@@ -943,7 +947,7 @@
           bodyFields = `
             <div class="grid-2">
               <div class="form-group"><label>Deposit</label><input type="text" id="dep_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
-              <div class="form-group"><label>Coating</label><input type="text" id="coat_${idx}" value="OFF"></div>
+              <div class="form-group"><label>Coating</label><input type="text" id="coat_${idx}" value="OFF" oninput="updateBadge(${idx})"></div>
             </div>
             <div class="grid-3">
               <div class="form-group" style="margin-bottom:0;"><label>Tray</label><input type="text" id="tray_${idx}" placeholder="0"></div>
@@ -969,12 +973,25 @@
     }
 
     function updateBadge(idx) {
-      const val = document.getElementById(`dep_${idx}`).value.trim();
+      const depEl = document.getElementById(`dep_${idx}`);
+      const coatEl = document.getElementById(`coat_${idx}`);
       const badge = document.getElementById(`badge_${idx}`);
-      if (val && val.toUpperCase() !== "OFF") {
-        badge.innerText = val; badge.classList.add("active");
+      if (!depEl || !badge) return;
+
+      const depVal = depEl.value.trim();
+      const coatVal = coatEl ? coatEl.value.trim() : "";
+      const hasDep = depVal && depVal.toUpperCase() !== "OFF";
+      const hasCoat = coatVal && coatVal.toUpperCase() !== "OFF";
+
+      if (hasDep) {
+        badge.innerText = depVal;
+        badge.classList.add("active");
+      } else if (hasCoat) {
+        badge.innerText = `Coat: ${coatVal}`;
+        badge.classList.add("active");
       } else {
-        badge.innerText = "OFF"; badge.classList.remove("active");
+        badge.innerText = "OFF";
+        badge.classList.remove("active");
       }
     }
 
@@ -1175,11 +1192,12 @@
         }
         const tdepEl = document.getElementById(`tdep_${idx}`);
         const tdep = (tdepEl ? tdepEl.value.trim() : "") || "0";
-        const isOff = dep.toUpperCase() === "OFF";
+        const coatEl = document.getElementById(`coat_${idx}`);
+        const coatVal = coatEl ? coatEl.value.trim() : "";
         return {
           line: lineName,
           deposit: dep,
-          coating: isOff ? "OFF" : (document.getElementById(`coat_${idx}`).value.trim() || "OFF"),
+          coating: coatVal || "OFF",
           tray: document.getElementById(`tray_${idx}`).value.trim(),
           total: document.getElementById(`tot_${idx}`).value.trim(),
           timeDeposit: tdep
@@ -1229,7 +1247,7 @@
         const l = getLine(name);
         const dep = (l.deposit || "OFF").trim();
         const isOff = dep.toUpperCase() === "OFF";
-        const coat = isOff ? "" : ((l.coating && l.coating.toUpperCase() !== "OFF") ? l.coating : "");
+        const coat = (l.coating && l.coating.toUpperCase() !== "OFF") ? l.coating.trim() : "";
         const tray = l.tray || "";
         const timeDep = (l.timeDeposit && l.timeDeposit !== "0") ? l.timeDeposit : "";
 
